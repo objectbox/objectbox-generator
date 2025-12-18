@@ -124,7 +124,7 @@ var funcMap = template.FuncMap{
 		var str string
 
 		if !isId {
-			str += "if (" + varName + " != null) {\n"
+			str += "if (" + varName + " != null) {\n            "
 		}
 
 		switch property.Type {
@@ -168,7 +168,7 @@ var funcMap = template.FuncMap{
 		}
 
 		if !isId {
-			str += "}"
+			str += "        }"
 		}
 		return str
 	},
