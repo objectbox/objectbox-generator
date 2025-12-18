@@ -119,11 +119,11 @@ var funcMap = template.FuncMap{
 	"AddField": func(property model.Property) string {
 		varName := "object." + property.Name
 		notSupportedComment := fmt.Sprint("// Not supported: ", model.PropertyTypeNames[property.Type])
-		isNullable := (property.Flags & model.PropertyFlagNotNull) == 0
+		isId := (property.Flags & model.PropertyFlagId) != 0
 
 		var str string
 
-		if isNullable {
+		if !isId {
 			str += "if (" + varName + " != null) {\n"
 		}
 
@@ -140,7 +140,11 @@ var funcMap = template.FuncMap{
 		case model.PropertyTypeInt:
 			str += fmt.Sprintln("fbb.addFieldInt32(", property.FbSlot(), ", ", varName, ");")
 		case model.PropertyTypeLong:
-			str += fmt.Sprintln("fbb.addFieldInt64(", property.FbSlot(), ", ", varName, ");")
+			varValue := varName
+			if isId {
+				varValue = varName + " ?? BigInt(0)"
+			}
+			str += fmt.Sprintln("fbb.addFieldInt64(", property.FbSlot(), ", ", varValue, ");")
 		case model.PropertyTypeFloat:
 			str += fmt.Sprintln("fbb.addFieldFloat32(", property.FbSlot(), ", ", varName, ");")
 		case model.PropertyTypeDouble:
@@ -163,7 +167,7 @@ var funcMap = template.FuncMap{
 			panic("Unknown property type")
 		}
 
-		if isNullable {
+		if !isId {
 			str += "}"
 		}
 		return str
