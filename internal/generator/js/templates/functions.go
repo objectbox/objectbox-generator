@@ -129,30 +129,30 @@ var funcMap = template.FuncMap{
 
 		switch property.Type {
 		case model.PropertyTypeBool:
-			varVal := fmt.Sprint(varName, " ? 1 : 0")
-			str += fmt.Sprintln("fbb.addFieldInt8(", property.FbSlot(), ", ", varVal, ");")
+			varVal := varName + " ? 1 : 0"
+			str += fmt.Sprintf("fbb.addFieldInt8(%d, %s);\n", property.FbSlot(), varVal)
 		case model.PropertyTypeByte:
-			str += fmt.Sprintln("fbb.addFieldInt8(", property.FbSlot(), ", ", varName, ");")
+			str += fmt.Sprintf("fbb.addFieldInt8(%d, %s);\n", property.FbSlot(), varName)
 		case model.PropertyTypeShort:
-			str += fmt.Sprintln("fbb.addFieldInt16(", property.FbSlot(), ", ", varName, ");")
+			str += fmt.Sprintf("fbb.addFieldInt16(%d, %s);\n", property.FbSlot(), varName)
 		case model.PropertyTypeChar:
-			str += fmt.Sprintln("fbb.addFieldInt16(", property.FbSlot(), ", ", varName, ");")
+			str += fmt.Sprintf("fbb.addFieldInt16(%d, %s);\n", property.FbSlot(), varName)
 		case model.PropertyTypeInt:
-			str += fmt.Sprintln("fbb.addFieldInt32(", property.FbSlot(), ", ", varName, ");")
+			str += fmt.Sprintf("fbb.addFieldInt32(%d, %s);\n", property.FbSlot(), varName)
 		case model.PropertyTypeLong:
 			varValue := varName
 			if isId {
 				varValue = varName + " ?? BigInt(0)"
 			}
-			str += fmt.Sprintln("fbb.addFieldInt64(", property.FbSlot(), ", ", varValue, ");")
+			str += fmt.Sprintf("fbb.addFieldInt64(%d, %s);\n", property.FbSlot(), varValue)
 		case model.PropertyTypeFloat:
-			str += fmt.Sprintln("fbb.addFieldFloat32(", property.FbSlot(), ", ", varName, ");")
+			str += fmt.Sprintf("fbb.addFieldFloat32(%d, %s);\n", property.FbSlot(), varName)
 		case model.PropertyTypeDouble:
-			str += fmt.Sprintln("fbb.addFieldFloat64(", property.FbSlot(), ", ", varName, ");")
+			str += fmt.Sprintf("fbb.addFieldFloat64(%d, %s);\n", property.FbSlot(), varName)
 		case model.PropertyTypeString:
 			return "" // Not an inline field
 		case model.PropertyTypeDate:
-			str += fmt.Sprintln("fbb.addFieldInt64(", property.FbSlot(), ", ", varName, ");")
+			str += fmt.Sprintf("fbb.addFieldInt64(%d, %s);\n", property.FbSlot(), varName)
 		case model.PropertyTypeRelation:
 			return "" // Not an inline field
 		case model.PropertyTypeDateNano:

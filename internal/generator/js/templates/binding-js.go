@@ -31,11 +31,11 @@ export class {{ $entity.Name }} {
 	static toFlatbuffers(fbb, object) {
 		fbb.clear();
 
-		{{ range $property := $entity.Properties -}}
-			{{- $code := CreateOffsetProperty $property  }}
+		{{- range $property := $entity.Properties }}
+			{{- $code := CreateOffsetProperty $property }}
 			{{- if $code }}
 		{{ $code }}
-			{{- end}}
+			{{- end }}
 		{{- end }}
 
 		fbb.startObject({{ len $entity.Properties }});
