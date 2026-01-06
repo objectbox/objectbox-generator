@@ -1,6 +1,6 @@
 /*
  * ObjectBox Generator - a build time tool for ObjectBox
- * Copyright (C) 2018-2024 ObjectBox Ltd. All rights reserved.
+ * Copyright (C) 2018-2026 ObjectBox Ltd. All rights reserved.
  * https://objectbox.io
  *
  * This file is part of ObjectBox Generator.
@@ -37,8 +37,8 @@ import {
 
 /**
  * Initialize an ObjectBox model for all entities.
- * The returned value is a Number representing a handle to the model.
- * You will likely want to pass it to the Store (through StoreOptions), once the store is opened it MUST NOT be freed manually.
+ * The returned value is a Number representing a handle to the data model:
+ * pass this handle to the Store via the "model" StoreOptions property.
  */
 export function createModel() {
     let model = wasm.obx_model();

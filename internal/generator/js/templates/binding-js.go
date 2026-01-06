@@ -15,29 +15,14 @@ import * as properties from "#objectbox/js/model/Property.js";
 {{range $entity := .Model.EntitiesWithMeta}}
 export class {{ $entity.Name }} {
 
-    static entityInfo = new Map([
-		["id", {{ $entity.Id.GetId }}n],
-		["uid", {{ $entity.Id.GetUid }}n]
-	]);
-		
-	{{- range $property := $entity.Properties }}
-	static _{{ $property.Meta.JsName }} = new properties.{{ OBXTypeToJSPropertyType $property.Type }}({{ $property.Id.GetId }},{{ $property.Id.GetUid }}n);
-	{{- end }}
+    static _typeId = {{ $entity.Id.GetId }};
 
-	getId() {
-		{{- range $property := $entity.Properties }}
-		{{- if IsIdPropertyFlagPresent $property.Flags }}
-		return this.{{ $property.Meta.JsName }};
-		{{- end }}
-	    {{- end }}
+	static getId(object) {
+		return object.{{ $entity.IdProperty.Meta.JsName }};
 	}
 
-	setId(id) {
-		{{- range $property := $entity.Properties }}
-		{{- if IsIdPropertyFlagPresent $property.Flags }}
-		this.{{ $property.Meta.JsName }} = id;
-		{{- end }}
-		{{- end }}
+	static setId(object, id) {
+		object.{{ $entity.IdProperty.Meta.JsName }} = id;
 	}
 
 	/**
@@ -93,5 +78,20 @@ export class {{ $entity.Name }} {
 		return outObject;
 	}
 }
+
+/**
+ * Metadata for {{ $entity.Name }}.
+ * Supplies properties for building queries.
+ */
+export class {{ $entity.Name }}_ {
+
+	{{- range $property := $entity.Properties }}
+	{{- if $property.IsIdProperty}}
+    /** Note: ID properties are usually not used in queries; use box.get(id) instead. */
+	{{- end }}
+	static {{ $property.Meta.JsName }} = new properties.{{ OBXTypeToJSPropertyType $property.Type }}({{ $property.Id.GetId }},{{ $property.Id.GetUid }}n);
+	{{- end }}
+}
+
 {{end}}
 `))
