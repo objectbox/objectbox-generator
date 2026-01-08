@@ -1,6 +1,14 @@
 ObjectBox Generator changelog
 =============================
 
+## 5.1.0-beta (2026-01-08)
+
+TypeScript/JavaScript
+
+* Add Entity_ metadata class to reference properties when building queries
+* Adjust to core abstraction
+* Various minor improvements to the generated JavaScript code
+
 ## 5.0.0 (2025-11-27)
 
 C/C++
