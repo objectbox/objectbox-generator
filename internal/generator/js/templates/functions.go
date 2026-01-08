@@ -193,7 +193,7 @@ var funcMap = template.FuncMap{
 
 	"AddFieldOffset": func(property model.Property) string {
 		offsetVarName := property.Name + "_offset"
-		return fmt.Sprint("fbb.addFieldOffset(", property.FbSlot(), ",", offsetVarName, ");")
+		return fmt.Sprint("fbb.addFieldOffset(", property.FbSlot(), ", ", offsetVarName, ");")
 	},
 
 	"WriteGetAssignOffset": func(property model.Property) string {
