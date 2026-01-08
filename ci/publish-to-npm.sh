@@ -57,14 +57,28 @@ update_version() {
     sed -i "s/\"@objectbox\/generator-win32-x64\": \"[^\"]*\"/\"@objectbox\/generator-win32-x64\": \"$VERSION\"/" "$pkg_file"
 }
 
+# Determine npm tag based on version (prerelease versions need explicit tag)
+# e.g., "1.2.3-beta" -> "beta", "1.2.3-alpha.1" -> "alpha", "1.2.3" -> "latest"
+get_npm_tag() {
+    local version="$1"
+    if [[ "$version" =~ -([a-zA-Z]+) ]]; then
+        echo "${BASH_REMATCH[1]}"
+    else
+        echo "latest"
+    fi
+}
+
+NPM_TAG=$(get_npm_tag "$VERSION")
+echo "NPM tag: $NPM_TAG"
+
 # Function to publish a package
 publish_package() {
     local pkg_dir="$1"
     local pkg_name="$2"
     
-    echo "Publishing $pkg_name@$VERSION..."
+    echo "Publishing $pkg_name@$VERSION with tag '$NPM_TAG'..."
     cd "$pkg_dir"
-    npm publish --access public
+    npm publish --access public --tag "$NPM_TAG"
     echo "Published $pkg_name@$VERSION"
 }
 

@@ -91,8 +91,8 @@ publish:
       fi
 
 publish-npm:
-  tags: [ linux, docker ]
-  image: node:24-slim
+  tags: [ x64, linux, docker ]
+  image: node:24.12.0-slim  # latest slim LTS; update from time to time
   stage: publish
   dependencies:
     - bt:linux-x64
@@ -102,7 +102,7 @@ publish-npm:
     variables:
       - $CI_COMMIT_TAG =~ /^npm-[0-9]+\.[0-9]+\..*/   # only built for NPM version tags (e.g., npm-1.2.3)
   before_script:
-    - apt-get update && apt-get install -y unzip
+    - apt-get update && apt-get install -y unzip curl
   script:
     - ci/send-to-gchat.sh "$GOOGLE_CHAT_WEBHOOK_CI" --thread $CI_COMMIT_SHA "*Publishing ObjectBox Generator to NPM...* $CI_JOB_NAME from $CI_COMMIT_TAG"
     - mkdir -p artifacts
