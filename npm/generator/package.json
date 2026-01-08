@@ -1,0 +1,28 @@
+{
+  "name": "@objectbox/generator",
+  "version": "5.1.0-beta",
+  "description": "ObjectBox Generator - Code generator for ObjectBox database bindings",
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/objectbox/objectbox-generator.git",
+    "directory": "npm/generator"
+  },
+  "homepage": "https://objectbox.io",
+  "keywords": [
+    "objectbox",
+    "database",
+    "generator",
+    "code-generator",
+    "flatbuffers"
+  ],
+  "bin": {
+    "objectbox-generator": "bin.js"
+  },
+  "files": ["bin.js"],
+  "optionalDependencies": {
+    "@objectbox/generator-linux-x64": "5.1.0-beta",
+    "@objectbox/generator-darwin-universal": "5.1.0-beta",
+    "@objectbox/generator-win32-x64": "5.1.0-beta"
+  }
+}

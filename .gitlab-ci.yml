@@ -76,7 +76,7 @@ publish:
     - ls -alh artifacts
     - |
       if [[ ${CI_COMMIT_TAG:-} =~ ^[vV] ]]; then
-        package_version="${CI_COMMIT_TAG:1}"  # cut first 2 chars
+        package_version="${CI_COMMIT_TAG:1}"  # cut first char
       else
         echo "Inconsistent conditions and filter rules; please edit this file. Commit tag: ${CI_COMMIT_TAG:-}"
         exit 1
@@ -88,4 +88,37 @@ publish:
     - |
       if [[ "$CI_JOB_STATUS" == "failed" ]]; then
         ci/send-to-gchat.sh "$GOOGLE_CHAT_WEBHOOK_CI" --thread $CI_COMMIT_SHA "*Release failed for ObjectBox Generator* $CI_JOB_NAME from $CI_COMMIT_TAG ($CI_COMMIT_BRANCH $CI_COMMIT_SHORT_SHA)"
+      fi
+
+publish-npm:
+  tags: [ linux, docker ]
+  image: node:24-slim
+  stage: publish
+  dependencies:
+    - bt:linux-x64
+    - bt:mac
+    - bt:win-x64
+  only:
+    variables:
+      - $CI_COMMIT_TAG =~ /^npm-[0-9]+\.[0-9]+\..*/   # only built for NPM version tags (e.g., npm-1.2.3)
+  before_script:
+    - apt-get update && apt-get install -y unzip
+  script:
+    - ci/send-to-gchat.sh "$GOOGLE_CHAT_WEBHOOK_CI" --thread $CI_COMMIT_SHA "*Publishing ObjectBox Generator to NPM...* $CI_JOB_NAME from $CI_COMMIT_TAG"
+    - mkdir -p artifacts
+    - mv objectbox-generator-*.zip artifacts/
+    - |
+      if [[ ${CI_COMMIT_TAG:-} =~ ^npm- ]]; then
+        package_version="${CI_COMMIT_TAG:4}" # cut 4 chars ("npm-")
+      else
+        echo "Inconsistent conditions and filter rules; please edit this file. Commit tag: ${CI_COMMIT_TAG:-}"
+        exit 1
+      fi
+      echo "Package version: $package_version"
+      ci/publish-to-npm.sh "$package_version"
+    - ci/send-to-gchat.sh "$GOOGLE_CHAT_WEBHOOK_CI" --thread $CI_COMMIT_SHA "*Published ObjectBox Generator to NPM* $CI_JOB_NAME from $CI_COMMIT_TAG"
+  after_script:
+    - |
+      if [[ "$CI_JOB_STATUS" == "failed" ]]; then
+        ci/send-to-gchat.sh "$GOOGLE_CHAT_WEBHOOK_CI" --thread $CI_COMMIT_SHA "*NPM publish failed for ObjectBox Generator* $CI_JOB_NAME from $CI_COMMIT_TAG"
       fi

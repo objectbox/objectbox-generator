@@ -1,0 +1,15 @@
+{
+  "name": "@objectbox/generator-linux-x64",
+  "version": "5.1.0-beta",
+  "description": "ObjectBox Generator binary for Linux x64",
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/objectbox/objectbox-generator.git",
+    "directory": "npm/generator-linux-x64"
+  },
+  "homepage": "https://objectbox.io",
+  "os": ["linux"],
+  "cpu": ["x64"],
+  "files": ["bin/objectbox-generator"]
+}

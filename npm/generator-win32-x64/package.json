@@ -1,0 +1,15 @@
+{
+  "name": "@objectbox/generator-win32-x64",
+  "version": "5.1.0-beta",
+  "description": "ObjectBox Generator binary for Windows x64",
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/objectbox/objectbox-generator.git",
+    "directory": "npm/generator-win32-x64"
+  },
+  "homepage": "https://objectbox.io",
+  "os": ["win32"],
+  "cpu": ["x64"],
+  "files": ["bin/objectbox-generator.exe"]
+}
