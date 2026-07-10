@@ -94,15 +94,30 @@ func (field *Field) ProcessAnnotations(a map[string]*Annotation) error {
 			return errors.New("date and date-nano annotations cannot be used at the same time")
 		}
 
-		if field.ModelProperty.Type != model.PropertyTypeLong {
-			return fmt.Errorf("invalid underlying type '%v' for date/date-nano field; expecting long", model.PropertyTypeNames[field.ModelProperty.Type])
+		switch field.ModelProperty.Type {
+		case model.PropertyTypeLong:
+			if a["date"] != nil {
+				field.ModelProperty.Type = model.PropertyTypeDate
+			} else {
+				field.ModelProperty.Type = model.PropertyTypeDateNano
+			}
+		case model.PropertyTypeLongVector:
+			if a["date"] != nil {
+				field.ModelProperty.Type = model.PropertyTypeDateVector
+			} else {
+				field.ModelProperty.Type = model.PropertyTypeDateNanoVector
+			}
+		default:
+			return fmt.Errorf("invalid underlying type '%v' for date/date-nano field; expecting long or a long vector", model.PropertyTypeNames[field.ModelProperty.Type])
 		}
+	}
 
-		if a["date"] != nil {
-			field.ModelProperty.Type = model.PropertyTypeDate
-		} else {
-			field.ModelProperty.Type = model.PropertyTypeDateNano
+	if a["flex"] != nil {
+		// Flex data is stored as a byte vector holding FlexBuffers, so that's the required underlying type.
+		if field.ModelProperty.Type != model.PropertyTypeByteVector {
+			return fmt.Errorf("invalid underlying type '%v' for flex field; expecting a byte vector", model.PropertyTypeNames[field.ModelProperty.Type])
 		}
+		field.ModelProperty.Type = model.PropertyTypeFlex
 	}
 
 	if a["id-companion"] != nil {

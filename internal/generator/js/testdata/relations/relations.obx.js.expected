@@ -58,7 +58,7 @@ export class Customer {
  */
 export class Customer_ {
     /** Note: ID properties are usually not used in queries; use box.get(id) instead. */
-    static id = new properties.LongProperty(1, 501233450539197794n);
+    static id = new properties.IdProperty(1, 501233450539197794n, properties.PropertyType.Long);
     static name = new properties.StringProperty(2, 3390393562759376202n);
 }
 
@@ -127,7 +127,7 @@ export class Order {
  */
 export class Order_ {
     /** Note: ID properties are usually not used in queries; use box.get(id) instead. */
-    static id = new properties.LongProperty(1, 2669985732393126063n);
+    static id = new properties.IdProperty(1, 2669985732393126063n, properties.PropertyType.Long);
     static label = new properties.StringProperty(2, 1774932891286980153n);
     static customer = new properties.RelationToOneProperty(3, 6044372234677422456n, Order._typeId);
     static tags = new properties.RelationToManyInfo(1);
@@ -185,7 +185,7 @@ export class Tag {
  */
 export class Tag_ {
     /** Note: ID properties are usually not used in queries; use box.get(id) instead. */
-    static id = new properties.LongProperty(1, 2661732831099943416n);
+    static id = new properties.IdProperty(1, 2661732831099943416n, properties.PropertyType.Long);
     static name = new properties.StringProperty(2, 8325060299420976708n);
 }
 

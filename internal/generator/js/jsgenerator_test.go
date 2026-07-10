@@ -38,17 +38,27 @@ import (
 var updateExpected = flag.Bool("update", false, "update the golden '.expected' files with the generated content")
 
 // TestGenerateRelations is a golden-file test: it runs the JS generator on a schema with a to-one relation
-// property and a standalone to-many relation, and compares all outputs to testdata/*.expected files.
+// property and a standalone to-many relation, and compares all outputs to testdata/relations/*.expected files.
 // Note: a second generator run with the model JSON from the first run must produce the same outputs
 // (relation IDs/targets are then resolved from the stored model instead of being newly assigned).
 func TestGenerateRelations(t *testing.T) {
 	generateAndCompare(t, "relations")
 }
 
+// TestGenerateTypeful is a golden-file test covering all property types the JS generator supports
+// (scalars, date/date-nano, flex, all vector types) as well as the emission of a value index,
+// a unique property and an HNSW index.
+func TestGenerateTypeful(t *testing.T) {
+	generateAndCompare(t, "typeful")
+}
+
+// generateAndCompare runs the JS generator on testdata/<name>/<name>.fbs and compares all outputs
+// to the golden files in the same directory.
 func generateAndCompare(t *testing.T, name string) {
 	var tempDir = t.TempDir()
+	var testDir = filepath.Join("testdata", name)
 	var sourceFile = filepath.Join(tempDir, name+".fbs")
-	copyFile(t, filepath.Join("testdata", name+".fbs"), sourceFile)
+	copyFile(t, filepath.Join(testDir, name+".fbs"), sourceFile)
 
 	var options = generator.Options{
 		ModelInfoFile: generator.ModelInfoFile(tempDir),
@@ -68,7 +78,7 @@ func generateAndCompare(t *testing.T, name string) {
 		assert.NoErr(t, generator.Process(options))
 
 		for _, file := range []string{name + ".obx.js", "objectbox-model.js", "objectbox-model.json"} {
-			assertSameAsExpected(t, filepath.Join(tempDir, file), filepath.Join("testdata", file+".expected"))
+			assertSameAsExpected(t, filepath.Join(tempDir, file), filepath.Join(testDir, file+".expected"))
 		}
 	}
 }

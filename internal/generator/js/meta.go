@@ -96,6 +96,14 @@ func (mp *fbsField) JsTypeWithOptional() (string, error) {
 	return cppType, nil
 }
 
+// FbElementIsUnsigned returns true if the property is a vector of unsigned integers in the schema, e.g. [ushort].
+// The model type doesn't tell, e.g. ShortVector is used for both [short] and [ushort].
+func (mp *fbsField) FbElementIsUnsigned() bool {
+	var fbsType = mp.fbsField.Type(nil)
+	return fbsType.BaseType() == reflection.BaseTypeVector &&
+		fbsTypeToObxFlag[fbsType.Element()] == model.PropertyFlagUnsigned
+}
+
 // FbIsVector returns true if the property is considered a vector type.
 func (mp *fbsField) FbIsVector() bool {
 	switch mp.ModelProperty.Type {

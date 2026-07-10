@@ -78,40 +78,58 @@ var PropertyFlagNames = map[PropertyFlags]string{
 type PropertyType int8
 
 const (
-	PropertyTypeBool         PropertyType = 1
-	PropertyTypeByte         PropertyType = 2
-	PropertyTypeShort        PropertyType = 3
-	PropertyTypeChar         PropertyType = 4
-	PropertyTypeInt          PropertyType = 5
-	PropertyTypeLong         PropertyType = 6
-	PropertyTypeFloat        PropertyType = 7
-	PropertyTypeDouble       PropertyType = 8
-	PropertyTypeString       PropertyType = 9
-	PropertyTypeDate         PropertyType = 10
-	PropertyTypeRelation     PropertyType = 11
-	PropertyTypeDateNano     PropertyType = 12
-	PropertyTypeByteVector   PropertyType = 23
-	PropertyTypeFloatVector  PropertyType = 28
-	PropertyTypeStringVector PropertyType = 30
+	PropertyTypeBool           PropertyType = 1
+	PropertyTypeByte           PropertyType = 2
+	PropertyTypeShort          PropertyType = 3
+	PropertyTypeChar           PropertyType = 4
+	PropertyTypeInt            PropertyType = 5
+	PropertyTypeLong           PropertyType = 6
+	PropertyTypeFloat          PropertyType = 7
+	PropertyTypeDouble         PropertyType = 8
+	PropertyTypeString         PropertyType = 9
+	PropertyTypeDate           PropertyType = 10
+	PropertyTypeRelation       PropertyType = 11
+	PropertyTypeDateNano       PropertyType = 12
+	PropertyTypeFlex           PropertyType = 13
+	PropertyTypeBoolVector     PropertyType = 22
+	PropertyTypeByteVector     PropertyType = 23
+	PropertyTypeShortVector    PropertyType = 24
+	PropertyTypeCharVector     PropertyType = 25
+	PropertyTypeIntVector      PropertyType = 26
+	PropertyTypeLongVector     PropertyType = 27
+	PropertyTypeFloatVector    PropertyType = 28
+	PropertyTypeDoubleVector   PropertyType = 29
+	PropertyTypeStringVector   PropertyType = 30
+	PropertyTypeDateVector     PropertyType = 31
+	PropertyTypeDateNanoVector PropertyType = 32
 )
 
 // PropertyTypeNames assigns a name to each PropertyType
 var PropertyTypeNames = map[PropertyType]string{
-	PropertyTypeBool:         "Bool",
-	PropertyTypeByte:         "Byte",
-	PropertyTypeShort:        "Short",
-	PropertyTypeChar:         "Char",
-	PropertyTypeInt:          "Int",
-	PropertyTypeLong:         "Long",
-	PropertyTypeFloat:        "Float",
-	PropertyTypeDouble:       "Double",
-	PropertyTypeString:       "String",
-	PropertyTypeDate:         "Date",
-	PropertyTypeRelation:     "Relation",
-	PropertyTypeDateNano:     "DateNano",
-	PropertyTypeByteVector:   "ByteVector",
-	PropertyTypeFloatVector:  "FloatVector",
-	PropertyTypeStringVector: "StringVector",
+	PropertyTypeBool:           "Bool",
+	PropertyTypeByte:           "Byte",
+	PropertyTypeShort:          "Short",
+	PropertyTypeChar:           "Char",
+	PropertyTypeInt:            "Int",
+	PropertyTypeLong:           "Long",
+	PropertyTypeFloat:          "Float",
+	PropertyTypeDouble:         "Double",
+	PropertyTypeString:         "String",
+	PropertyTypeDate:           "Date",
+	PropertyTypeRelation:       "Relation",
+	PropertyTypeDateNano:       "DateNano",
+	PropertyTypeFlex:           "Flex",
+	PropertyTypeBoolVector:     "BoolVector",
+	PropertyTypeByteVector:     "ByteVector",
+	PropertyTypeShortVector:    "ShortVector",
+	PropertyTypeCharVector:     "CharVector",
+	PropertyTypeIntVector:      "IntVector",
+	PropertyTypeLongVector:     "LongVector",
+	PropertyTypeFloatVector:    "FloatVector",
+	PropertyTypeDoubleVector:   "DoubleVector",
+	PropertyTypeStringVector:   "StringVector",
+	PropertyTypeDateVector:     "DateVector",
+	PropertyTypeDateNanoVector: "DateNanoVector",
 }
 
 type ExternalType int32

@@ -11,6 +11,9 @@ var JsBindingTemplate = template.Must(template.New("binding-js").Funcs(funcMap).
 {{define "field-value"}}{{if .Optional}}*{{end}}object.{{.JsName}}{{end -}}
 
 import * as fb from 'flatbuffers';
+{{- if ModelHasFlex .Model }}
+import * as flexbuffers from 'flatbuffers/js/flexbuffers.js';
+{{- end }}
 import * as properties from '#objectbox/js/model/property.js';
 {{- with RelationImports .Model }}
 import { {{ . }} } from '#objectbox/js/relations.js';
@@ -113,8 +116,10 @@ export class {{ $entity.Name }}_ {
 	{{- range $property := $entity.Properties }}
 	{{- if $property.IsIdProperty}}
     /** Note: ID properties are usually not used in queries; use box.get(id) instead. */
-	{{- end }}
+	static {{ $property.Meta.JsName }} = new properties.IdProperty({{ $property.Id.GetId }}, {{ $property.Id.GetUid }}n, properties.PropertyType.{{ PropTypeName $property.Type }});
+	{{- else }}
 	static {{ $property.Meta.JsName }} = new properties.{{ OBXTypeToJSPropertyType $property.Type }}({{ $property.Id.GetId }}, {{ $property.Id.GetUid }}n{{ if IsRelationProperty $property }}, {{ $entity.Name }}._typeId{{ end }});
+	{{- end }}
 	{{- end }}
 	{{- range $relation := $entity.Relations }}
 	static {{ $relation.Meta.JsName }} = new properties.RelationToManyInfo({{ $relation.Id.GetId }});
