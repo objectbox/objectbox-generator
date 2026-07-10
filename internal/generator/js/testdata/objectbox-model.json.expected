@@ -1,0 +1,86 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:8717895732742165505",
+      "lastPropertyId": "2:3390393562759376202",
+      "name": "Customer",
+      "properties": [
+        {
+          "id": "1:501233450539197794",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:3390393562759376202",
+          "name": "name",
+          "type": 9
+        }
+      ]
+    },
+    {
+      "id": "2:2259404117704393152",
+      "lastPropertyId": "3:6044372234677422456",
+      "name": "Order",
+      "properties": [
+        {
+          "id": "1:2669985732393126063",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:1774932891286980153",
+          "name": "label",
+          "type": 9
+        },
+        {
+          "id": "3:6044372234677422456",
+          "name": "customer",
+          "indexId": "1:8274930044578894929",
+          "type": 11,
+          "flags": 520,
+          "relationTarget": "Customer"
+        }
+      ],
+      "relations": [
+        {
+          "id": "1:1543572285742637646",
+          "name": "tags",
+          "targetId": "3:6050128673802995827"
+        }
+      ]
+    },
+    {
+      "id": "3:6050128673802995827",
+      "lastPropertyId": "2:8325060299420976708",
+      "name": "Tag",
+      "properties": [
+        {
+          "id": "1:2661732831099943416",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8325060299420976708",
+          "name": "name",
+          "type": 9
+        }
+      ]
+    }
+  ],
+  "lastEntityId": "3:6050128673802995827",
+  "lastIndexId": "1:8274930044578894929",
+  "lastRelationId": "1:1543572285742637646",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

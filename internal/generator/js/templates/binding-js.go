@@ -12,10 +12,22 @@ var JsBindingTemplate = template.Must(template.New("binding-js").Funcs(funcMap).
 
 import * as fb from 'flatbuffers';
 import * as properties from '#objectbox/js/model/property.js';
+{{- with RelationImports .Model }}
+import { {{ . }} } from '#objectbox/js/relations.js';
+{{- end }}
 
 {{ range $entity := .Model.EntitiesWithMeta -}}
 export class {{ $entity.Name }} {
     static _typeId = {{ $entity.Id.GetId }};
+
+	{{- range $property := $entity.Properties }}
+	{{- if IsRelationProperty $property }}
+	{{ $property.Meta.JsName }} = new ToOne({{ $property.RelationTarget }});
+	{{- end }}
+	{{- end }}
+	{{- range $relation := $entity.Relations }}
+	{{ $relation.Meta.JsName }} = new ToMany({{ $relation.Id.GetId }}, {{ $entity.Name }}, {{ $relation.Target.Name }});
+	{{- end }}
 
 	static getId(object) {
 		return object.{{ $entity.IdProperty.Meta.JsName }};
@@ -24,6 +36,19 @@ export class {{ $entity.Name }} {
 	static setId(object, id) {
 		object.{{ $entity.IdProperty.Meta.JsName }} = id;
 	}
+	{{- if EntityHasRelations $entity }}
+
+	static attach(object, store) {
+		{{- range $property := $entity.Properties }}
+		{{- if IsRelationProperty $property }}
+		object.{{ $property.Meta.JsName }}?.attach(store);
+		{{- end }}
+		{{- end }}
+		{{- range $relation := $entity.Relations }}
+		object.{{ $relation.Meta.JsName }}?.attach(store, object);
+		{{- end }}
+	}
+	{{- end }}
 
 	/**
 	 * Encode the given {{ $entity.Name }} object into a Uint8Array (FlatBuffers).
@@ -89,8 +114,12 @@ export class {{ $entity.Name }}_ {
 	{{- if $property.IsIdProperty}}
     /** Note: ID properties are usually not used in queries; use box.get(id) instead. */
 	{{- end }}
-	static {{ $property.Meta.JsName }} = new properties.{{ OBXTypeToJSPropertyType $property.Type }}({{ $property.Id.GetId }}, {{ $property.Id.GetUid }}n);
+	static {{ $property.Meta.JsName }} = new properties.{{ OBXTypeToJSPropertyType $property.Type }}({{ $property.Id.GetId }}, {{ $property.Id.GetUid }}n{{ if IsRelationProperty $property }}, {{ $entity.Name }}._typeId{{ end }});
+	{{- end }}
+	{{- range $relation := $entity.Relations }}
+	static {{ $relation.Meta.JsName }} = new properties.RelationToManyInfo({{ $relation.Id.GetId }});
 	{{- end }}
 }
-{{- end}}
+
+{{ end -}}
 `))

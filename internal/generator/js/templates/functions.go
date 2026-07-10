@@ -154,7 +154,14 @@ var funcMap = template.FuncMap{
 		case model.PropertyTypeDate:
 			str += fmt.Sprintf("fbb.addFieldInt64(%d, %s);\n", property.FbSlot(), varName)
 		case model.PropertyTypeRelation:
-			return "" // Not an inline field
+			// To-one relation: the target ID is stored as an inline int64, but only if a target is set -
+			// the property has the IndexPartialSkipZero flag, i.e. zero/absent means "no target".
+			idVar := property.Name + "_targetId"
+			return fmt.Sprint(
+				"const ", idVar, " = ", varName, "?.targetId ?? BigInt(0);\n",
+				"        if (", idVar, " !== BigInt(0)) {\n",
+				"            fbb.addFieldInt64(", property.FbSlot(), ", ", idVar, ");\n",
+				"        }")
 		case model.PropertyTypeDateNano:
 			str += notSupportedComment
 		case model.PropertyTypeByteVector:
@@ -240,7 +247,10 @@ var funcMap = template.FuncMap{
 		case model.PropertyTypeDate:
 			readExpr = fmt.Sprint("bb.readInt64(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeRelation:
-			return fmt.Sprint("// ", assignLhs, "PropertyTypeRelation") // TODO
+			// To-one relation: the ToOne field itself exists via the class-field initializer;
+			// only its target ID is stored, with zero/absent meaning "no target".
+			return fmt.Sprint("outObject.", property.Name, ".targetId = ", offsetVarName,
+				" ? bb.readInt64(bbPos + ", offsetVarName, ") : BigInt(0);")
 		case model.PropertyTypeDateNano:
 			return fmt.Sprint("// ", assignLhs, "PropertyTypeDateNano") // TODO
 		case model.PropertyTypeByteVector:
@@ -285,8 +295,10 @@ var funcMap = template.FuncMap{
 			return "DateProperty"
 		case model.PropertyTypeFloatVector:
 			return "Float32VectorProperty"
-		// case model.PropertyTypeRelation:
-		// 	return "number" // or Relation type?
+		case model.PropertyTypeRelation:
+			// NOTE the RelationToOneProperty constructor additionally takes the type ID of the entity
+			// declaring the property; the template appends it (see the IsRelationProperty usage).
+			return "RelationToOneProperty"
 		// case model.PropertyTypeDateNano:
 		// 	return "bigint" // or Date?
 		// case model.PropertyTypeByteVector, model.PropertyTypeFloatVector, model.PropertyTypeStringVector:
@@ -299,4 +311,49 @@ var funcMap = template.FuncMap{
 	"IsIdPropertyFlagPresent": func(flags model.PropertyFlags) bool {
 		return flags&model.PropertyFlagId != 0
 	},
+
+	// IsRelationProperty returns true for to-one relation properties (not standalone relations).
+	"IsRelationProperty": func(property model.Property) bool {
+		return property.Type == model.PropertyTypeRelation
+	},
+
+	// EntityHasRelations returns true if the entity has any to-one relation property or standalone relation.
+	"EntityHasRelations": entityHasRelations,
+
+	// RelationImports returns the relation classes used by the entities generated in the current run
+	// (i.e. with Meta attached), e.g. "ToOne, ToMany", or "" if there are no relations;
+	// used to import only the classes actually in use.
+	"RelationImports": func(m *model.ModelInfo) string {
+		var toOne, toMany bool
+		for _, entity := range m.EntitiesWithMeta() {
+			if len(entity.Relations) > 0 {
+				toMany = true
+			}
+			for _, property := range entity.Properties {
+				if property.Type == model.PropertyTypeRelation {
+					toOne = true
+				}
+			}
+		}
+		var imports []string
+		if toOne {
+			imports = append(imports, "ToOne")
+		}
+		if toMany {
+			imports = append(imports, "ToMany")
+		}
+		return strings.Join(imports, ", ")
+	},
+}
+
+func entityHasRelations(entity *model.Entity) bool {
+	if len(entity.Relations) > 0 {
+		return true
+	}
+	for _, property := range entity.Properties {
+		if property.Type == model.PropertyTypeRelation {
+			return true
+		}
+	}
+	return false
 }
