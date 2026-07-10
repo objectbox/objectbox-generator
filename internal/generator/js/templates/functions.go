@@ -177,13 +177,19 @@ var funcMap = template.FuncMap{
 		offsetVar := property.Name + "_offset"
 		fieldVar := "object." + property.Name
 
+		// Null values are not written at all - the offset stays 0 and AddFieldOffset skips the field.
+		// Without the guard, e.g. fbb.createString(null) would produce a corrupt offset that gets stored.
+		var guarded = func(createExpr string) string {
+			return fmt.Sprint("const ", offsetVar, " = ", fieldVar, " != null ? ", createExpr, " : 0;")
+		}
+
 		switch property.Type {
 		case model.PropertyTypeString:
-			return fmt.Sprint("const ", offsetVar, " = fbb.createString(", fieldVar, ");")
+			return guarded(fmt.Sprint("fbb.createString(", fieldVar, ")"))
 		case model.PropertyTypeByteVector:
-			return fmt.Sprint("const ", offsetVar, " = fbb.createByteVector(Uint8Array.from(", fieldVar, "));")
+			return guarded(fmt.Sprint("fbb.createByteVector(Uint8Array.from(", fieldVar, "))"))
 		case model.PropertyTypeFloatVector:
-			return fmt.Sprint("const ", offsetVar, " = fbb.createByteVector(new Uint8Array(Float32Array.from(", fieldVar, ")));")
+			return guarded(fmt.Sprint("fbb.createByteVector(new Uint8Array(Float32Array.from(", fieldVar, ")))"))
 		case model.PropertyTypeStringVector:
 			return "" // TODO: string vectors not supported right now
 		default:
@@ -193,7 +199,8 @@ var funcMap = template.FuncMap{
 
 	"AddFieldOffset": func(property model.Property) string {
 		offsetVarName := property.Name + "_offset"
-		return fmt.Sprint("fbb.addFieldOffset(", property.FbSlot(), ", ", offsetVarName, ");")
+		// Offset 0 means the value was null and thus must not be written (see CreateOffsetProperty).
+		return fmt.Sprint("if (", offsetVarName, ") fbb.addFieldOffset(", property.FbSlot(), ", ", offsetVarName, ");")
 	},
 
 	"WriteGetAssignOffset": func(property model.Property) string {
@@ -208,27 +215,30 @@ var funcMap = template.FuncMap{
 	"ReadProperty": func(property model.Property) string {
 		offsetVarName := property.Name + "_offset"
 		assignLhs := "outObject." + property.Name + " = "
+
+		// The expression to read the value from the buffer; only valid if the field is present (offset != 0).
+		var readExpr string
 		switch property.Type {
 		case model.PropertyTypeBool:
-			return fmt.Sprint(assignLhs, "bb.readInt8(bbPos + ", offsetVarName, ") ? true : false;")
+			readExpr = fmt.Sprint("(bb.readInt8(bbPos + ", offsetVarName, ") ? true : false)")
 		case model.PropertyTypeByte:
-			return fmt.Sprint(assignLhs, "bb.readInt8(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.readInt8(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeShort:
-			return fmt.Sprint(assignLhs, "bb.readInt16(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.readInt16(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeChar:
-			return fmt.Sprint(assignLhs, "bb.readInt16(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.readInt16(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeInt:
-			return fmt.Sprint(assignLhs, "bb.readInt32(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.readInt32(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeLong:
-			return fmt.Sprint(assignLhs, "bb.readInt64(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.readInt64(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeFloat:
-			return fmt.Sprint(assignLhs, "bb.readFloat32(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.readFloat32(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeDouble:
-			return fmt.Sprint(assignLhs, "bb.readFloat64(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.readFloat64(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeString:
-			return fmt.Sprint(assignLhs, "bb.__string(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.__string(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeDate:
-			return fmt.Sprint(assignLhs, "bb.readInt64(bbPos + ", offsetVarName, ");")
+			readExpr = fmt.Sprint("bb.readInt64(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeRelation:
 			return fmt.Sprint("// ", assignLhs, "PropertyTypeRelation") // TODO
 		case model.PropertyTypeDateNano:
@@ -242,6 +252,15 @@ var funcMap = template.FuncMap{
 		default:
 			return ""
 		}
+
+		// An absent field (offset 0) means the value was null when stored; reading it anyway would return
+		// garbage from an unrelated buffer position. The ID property is the exception: it can't be null,
+		// so it defaults to 0 (e.g. reads of "shallow" ID-only buffers must yield a usable ID).
+		defaultValue := "null"
+		if property.IsIdProperty() {
+			defaultValue = "BigInt(0)"
+		}
+		return fmt.Sprint(assignLhs, offsetVarName, " ? ", readExpr, " : ", defaultValue, ";")
 	},
 
 	"OBXTypeToJSPropertyType": func(propertyType model.PropertyType) string {
