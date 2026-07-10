@@ -102,7 +102,7 @@ var funcMap = template.FuncMap{
 		} else if len(result) > 0 {
 			return result[0]
 		}
-		return "OBXHnswFlags.NONE"
+		return "OBXHnswFlags.None"
 	},
 	"PrintComments": func(tabs int, comments []string) string {
 		var result string
@@ -427,6 +427,17 @@ var funcMap = template.FuncMap{
 		return strings.Join(imports, ", ")
 	},
 
+	// ModelHasEntityFlags returns true if any entity has flags -
+	// used to decide whether the OBXEntityFlags import is necessary in the model file.
+	"ModelHasEntityFlags": func(m *model.ModelInfo) bool {
+		for _, entity := range m.Entities {
+			if entity.Flags != 0 {
+				return true
+			}
+		}
+		return false
+	},
+
 	// ModelHasFlex returns true if any entity generated in the current run (i.e. with Meta attached)
 	// has a flex property - used to decide whether the flexbuffers import is necessary.
 	"ModelHasFlex": func(m *model.ModelInfo) bool {
@@ -439,6 +450,18 @@ var funcMap = template.FuncMap{
 		}
 		return false
 	},
+
+	// ModelHasHnswDistanceType returns true if any property has an HNSW index with a distance type set -
+	// used to decide whether the OBXVectorDistanceType import is necessary in the model file.
+	"ModelHasHnswDistanceType": func(m *model.ModelInfo) bool {
+		return modelHasHnsw(m, func(params *model.HnswParams) bool { return params.DistanceType != "" })
+	},
+
+	// ModelHasHnswFlags returns true if any property has an HNSW index with flags set -
+	// used to decide whether the OBXHnswFlags import is necessary in the model file.
+	"ModelHasHnswFlags": func(m *model.ModelInfo) bool {
+		return modelHasHnsw(m, func(params *model.HnswParams) bool { return params.Flags != nil })
+	},
 }
 
 func entityHasRelations(entity *model.Entity) bool {
@@ -448,6 +471,19 @@ func entityHasRelations(entity *model.Entity) bool {
 	for _, property := range entity.Properties {
 		if property.Type == model.PropertyTypeRelation {
 			return true
+		}
+	}
+	return false
+}
+
+// modelHasHnsw returns true if any property in the model has HNSW params matching the given predicate.
+// The model file covers all entities, so entities without Meta are included.
+func modelHasHnsw(m *model.ModelInfo, predicate func(*model.HnswParams) bool) bool {
+	for _, entity := range m.Entities {
+		for _, property := range entity.Properties {
+			if property.HnswParams != nil && predicate(property.HnswParams) {
+				return true
+			}
 		}
 	}
 	return false

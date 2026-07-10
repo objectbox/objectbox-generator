@@ -3,7 +3,7 @@
 // https://objectbox.io, https://github.com/objectbox/objectbox-generator
 
 import { getCore } from '#objectbox/js/core/index.js';
-import { OBXEntityFlags, OBXPropertyFlags, OBXPropertyType } from '#objectbox/js/core/enums.js';
+import { OBXPropertyFlags, OBXPropertyType } from '#objectbox/js/core/enums.js';
 
 /**
  * Initialize an ObjectBox model for all entities.
@@ -18,7 +18,9 @@ export function createModel() {
     core.obx_model_property(model, 'id', OBXPropertyType.Long, 1, 501233450539197794n);
     core.obx_model_property_flags(model, OBXPropertyFlags.ID);
     core.obx_model_property(model, 'name', OBXPropertyType.String, 2, 3390393562759376202n);
-    core.obx_model_entity_last_property_id(model, 2, 3390393562759376202n);core.obx_model_entity(model, 'Order', 2, 2259404117704393152n);
+    core.obx_model_entity_last_property_id(model, 2, 3390393562759376202n);
+
+    core.obx_model_entity(model, 'Order', 2, 2259404117704393152n);
     core.obx_model_property(model, 'id', OBXPropertyType.Long, 1, 2669985732393126063n);
     core.obx_model_property_flags(model, OBXPropertyFlags.ID);
     core.obx_model_property(model, 'label', OBXPropertyType.String, 2, 1774932891286980153n);
@@ -26,7 +28,9 @@ export function createModel() {
     core.obx_model_property_flags(model, OBXPropertyFlags.INDEXED | OBXPropertyFlags.INDEX_PARTIAL_SKIP_ZERO);
     core.obx_model_property_relation(model, "Customer", 1, 8274930044578894929n);
     core.obx_model_relation(model, 1, 1543572285742637646n, 3, 6050128673802995827n);
-    core.obx_model_entity_last_property_id(model, 3, 6044372234677422456n);core.obx_model_entity(model, 'Tag', 3, 6050128673802995827n);
+    core.obx_model_entity_last_property_id(model, 3, 6044372234677422456n);
+
+    core.obx_model_entity(model, 'Tag', 3, 6050128673802995827n);
     core.obx_model_property(model, 'id', OBXPropertyType.Long, 1, 2661732831099943416n);
     core.obx_model_property_flags(model, OBXPropertyFlags.ID);
     core.obx_model_property(model, 'name', OBXPropertyType.String, 2, 8325060299420976708n);

@@ -105,7 +105,10 @@
           "type": 28,
           "flags": 8,
           "hnswParams": {
-            "dimensions": 2
+            "dimensions": 2,
+            "distance-type": "Euclidean",
+            "neighbors-per-node": 16,
+            "flags": 5
           }
         },
         {

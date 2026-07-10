@@ -35,7 +35,8 @@ table Typeful {
     longs: [long];
 
     /// objectbox:index=hnsw
-    /// objectbox:hnsw-dimensions=2
+    /// objectbox:hnsw-dimensions=2, hnsw-distance-type=Euclidean
+    /// objectbox:hnsw-neighbors-per-node=16, hnsw-flags=DebugLogs|VectorCacheSimdPaddingOff
     floats: [float];
 
     doubles: [double];

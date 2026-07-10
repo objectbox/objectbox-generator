@@ -3,7 +3,7 @@
 // https://objectbox.io, https://github.com/objectbox/objectbox-generator
 
 import { getCore } from '#objectbox/js/core/index.js';
-import { OBXEntityFlags, OBXPropertyFlags, OBXPropertyType } from '#objectbox/js/core/enums.js';
+import { OBXPropertyFlags, OBXPropertyType, OBXVectorDistanceType, OBXHnswFlags } from '#objectbox/js/core/enums.js';
 
 /**
  * Initialize an ObjectBox model for all entities.
@@ -40,6 +40,9 @@ export function createModel() {
     core.obx_model_property(model, 'floats', OBXPropertyType.FloatVector, 18, 3287288577352441706n);
     core.obx_model_property_flags(model, OBXPropertyFlags.INDEXED);
     core.obx_model_property_index_hnsw_dimensions(model, 2);
+    core.obx_model_property_index_hnsw_distance_type(model, OBXVectorDistanceType.Euclidean);
+    core.obx_model_property_index_hnsw_neighbors_per_node(model, 16);
+    core.obx_model_property_index_hnsw_flags(model, (OBXHnswFlags.DebugLogs | OBXHnswFlags.VectorCacheSimdPaddingOff));
     core.obx_model_property_index_id(model, 3, 3930927879439176946n);
     core.obx_model_property(model, 'doubles', OBXPropertyType.DoubleVector, 19, 4706154865122290029n);
     core.obx_model_property(model, 'strings', OBXPropertyType.StringVector, 20, 2217592893536642650n);
