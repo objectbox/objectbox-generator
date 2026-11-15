@@ -13,6 +13,7 @@ OBX_JS_RUNTIME_DIR=/path/to/objectbox-typescript go test ./internal/generator/js
 
 Without the variable, the tests are skipped.
 The runtime version must support what the generator emits (e.g. relations, all property types).
+In GitLab CI, the `test:js-db` job runs them with the runtime's build artifacts, if configured (see `.gitlab-ci.yml`).
 
 Each test case generates the bindings for a schema into a temporary directory, next to a `package.json`
 that maps the runtime imports (`#objectbox/js/...`) to the runtime checkout, and runs `<case>/test.mjs` there.

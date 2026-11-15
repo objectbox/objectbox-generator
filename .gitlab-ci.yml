@@ -59,6 +59,34 @@ bt:win-x64:
     paths:
       - objectbox-generator-Windows.zip
 
+# Runs the JS tests including the DB smoke tests (internal/generator/js/testdata/db) against the ObjectBox JS runtime,
+# using the artifacts (js, node_modules, src/lib) of the latest successful "build" job of the runtime's GitLab project.
+# Only runs if these CI/CD variables are set:
+# - OBX_JS_RUNTIME_PROJECT: the runtime's GitLab project ID or URL-encoded path
+# - OBX_JS_RUNTIME_REF: the runtime branch or tag to take the artifacts from
+# The runtime project must allow this project's CI job token (Settings > CI/CD > Job token permissions),
+# and must keep the artifacts of its "build" job (e.g. "Keep artifacts from most recent successful jobs").
+test:js-db:
+  extends: [ .build-linux ]
+  rules:
+    - if: $OBX_JS_RUNTIME_PROJECT && $OBX_JS_RUNTIME_REF
+  allow_failure: true  # TODO remove once the JS runtime supports all output of the generator
+  variables:
+    NODE_VERSION: "24.12.0"  # the build image has no Node; use the version the JS runtime is built with
+  script:
+    - make depend
+    - curl -sS -L --fail "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.gz" | tar xz -C /opt
+    - export PATH="/opt/node-v${NODE_VERSION}-linux-x64/bin:$PATH"
+    - node --version
+    - (cd internal/generator/js/testdata/runtime && npm ci --no-audit --no-fund)
+    - apt-get update -qq && apt-get install -y -qq unzip  # not in the build image
+    - >
+      curl -sS -L --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" -o js-runtime.zip
+      "${CI_API_V4_URL}/projects/${OBX_JS_RUNTIME_PROJECT}/jobs/artifacts/${OBX_JS_RUNTIME_REF}/download?job=build"
+    - mkdir js-runtime && unzip -q js-runtime.zip -d js-runtime
+    - export OBX_JS_RUNTIME_DIR="$PWD/js-runtime"
+    - go test ./internal/generator/js/ -count=1 -v
+
 publish:
   tags: [ gh-cli ]
   stage: publish
