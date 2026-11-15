@@ -26,8 +26,8 @@ go clean -testcache     # clean the test cache
 Running a subset (test flags are defined per package, so always target the package):
 
 ```bash
-# JS tests (not part of test/comparison); need Node and `npm ci` in internal/generator/js/testdata/runtime,
-# otherwise most of them are skipped
+# JS tests (not part of test/comparison); need Node and `npm ci` in internal/generator/js/testdata/runtime
+# (done by make test-depend), otherwise most of them are skipped
 go test ./internal/generator/js/ -count=1
 go test ./internal/generator/js/ -run TestRuntimeTypeful -count=1 -v
 # Opt-in JS DB smoke tests against the real ObjectBox JS runtime (see internal/generator/js/testdata/db/README.md)

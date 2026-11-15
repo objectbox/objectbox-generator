@@ -12,4 +12,4 @@ This directory also holds the ESLint configuration (`eslint.config.js`) for `jsl
 which lints the generated bindings and model files.
 
 The tests need Node and the packages from `package.json` (`flatbuffers`, `eslint`).
-Without them, they are skipped; to install the packages, run `npm ci` in this directory.
+Without them, they are skipped; to install the packages, run `npm ci` in this directory (`make test-depend` does that).
