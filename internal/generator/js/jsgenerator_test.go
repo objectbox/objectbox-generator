@@ -25,6 +25,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/objectbox/objectbox-generator/v4/internal/generator"
@@ -68,6 +69,34 @@ func TestGenerateAgainIsStable(t *testing.T) {
 					assert.Failf(t, "%s differs after the second generator run\nfirst run:\n%s\nsecond run:\n%s",
 						file, firstRun[file], content)
 				}
+			}
+		})
+	}
+}
+
+// TestRelationTargetInOtherFile checks that a relation to an entity from another .fbs file is rejected:
+// the generated binding would reference the target class without importing it.
+// The target's file is processed first, so the model merge doesn't fail already (e.g. for standalone relations).
+func TestRelationTargetInOtherFile(t *testing.T) {
+	var schemasA = map[string]string{
+		"A.b":  "table A {\n    id: ulong;\n    /// objectbox:relation=B\n    b: ulong;\n}\n",
+		"A.bs": "/// objectbox:relation(to=B, name=bs)\ntable A {\n    id: ulong;\n}\n",
+	}
+	for relation, schemaA := range schemasA {
+		t.Run(relation, func(t *testing.T) {
+			var tempDir = t.TempDir()
+			assert.NoErr(t, os.WriteFile(filepath.Join(tempDir, "a.fbs"), []byte("table B {\n    id: ulong;\n}\n"), 0600))
+			assert.NoErr(t, os.WriteFile(filepath.Join(tempDir, "b.fbs"), []byte(schemaA), 0600))
+
+			var err = generator.Process(generator.Options{
+				ModelInfoFile: generator.ModelInfoFile(tempDir),
+				Rand:          rand.New(rand.NewSource(0)),
+				CodeGenerator: &jsgenerator.JSGenerator{},
+				InPath:        tempDir,
+				OutPath:       tempDir,
+			})
+			if err == nil || !strings.Contains(err.Error(), "relation target B of "+relation+" ") {
+				assert.Failf(t, "expected an error about the relation target of %s, got: %v", relation, err)
 			}
 		})
 	}
