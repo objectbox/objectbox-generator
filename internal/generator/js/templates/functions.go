@@ -259,21 +259,24 @@ var funcMap = template.FuncMap{
 		offsetVarName := jsName(property) + "_offset"
 		assignLhs := "outObject." + jsName(property) + " = "
 
+		// Integers are read according to the schema type's signedness, e.g. a ushort 65535 isn't read as -1.
+		var unsigned = property.Flags&model.PropertyFlagUnsigned != 0
+
 		// The expression to read the value from the buffer; only valid if the field is present (offset != 0).
 		var readExpr string
 		switch property.Type {
 		case model.PropertyTypeBool:
 			readExpr = fmt.Sprint("(bb.readInt8(bbPos + ", offsetVarName, ") ? true : false)")
 		case model.PropertyTypeByte:
-			readExpr = fmt.Sprint("bb.readInt8(bbPos + ", offsetVarName, ")")
+			readExpr = fmt.Sprint("bb.", intReadFunc(8, unsigned), "(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeShort:
-			readExpr = fmt.Sprint("bb.readInt16(bbPos + ", offsetVarName, ")")
+			readExpr = fmt.Sprint("bb.", intReadFunc(16, unsigned), "(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeChar:
 			readExpr = fmt.Sprint("bb.readInt16(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeInt:
-			readExpr = fmt.Sprint("bb.readInt32(bbPos + ", offsetVarName, ")")
+			readExpr = fmt.Sprint("bb.", intReadFunc(32, unsigned), "(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeLong:
-			readExpr = fmt.Sprint("bb.readInt64(bbPos + ", offsetVarName, ")")
+			readExpr = fmt.Sprint("bb.", intReadFunc(64, unsigned), "(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeFloat:
 			readExpr = fmt.Sprint("bb.readFloat32(bbPos + ", offsetVarName, ")")
 		case model.PropertyTypeDouble:
