@@ -28,11 +28,13 @@ This makes the commits "noisier" and harder to review than necessary.
 
 If you read the disclaimer above, and you still want to extend the "expected files" tests (are you sure?):
 
-* Edit generator_test.go: set the Flag value of overwriteExpected to `true`
-* Run generator_test.go (TestCompare) or run `go test test`: this overwrites the existing expected files
-* Review the changes (the expected files that are generated) and make changes if needed 
-* Edit generator_test.go: set the Flag value of overwriteExpected back to `false`
-* Run generator_test.go (TestCompare) or run `go test test` to verify
+* Run the tests with the `-update` flag (from the repository root) to overwrite the existing expected files:
+  `go test ./test/comparison/ -count=1 -args -update`
+    * to limit the update to one generator configuration or one test case, add `-target`,
+      e.g. `-args -update -target=go` or `-args -update -target=fbs-cpp/typeful`
+      (configurations: `fbs-c`, `fbs-cpp`, `fbs-cpp11`, `go`; see `confs` in conf.go)
+* Review the changes (the expected files that are generated) and make changes if needed
+* Run the tests again without `-update` to verify: `go test ./test/comparison/ -count=1`
 * Commit
 
 ## Basic outline
@@ -53,8 +55,10 @@ If you read the disclaimer above, and you still want to extend the "expected fil
     * there's an exception with `go` source & target type = the target type isn't present in the path
       e.g. `go/typeful/typebuf.obx.go.expected`
 * `<source-type>/<test-case>/objectbox-model.json.expected` is the expected model JSON file, it's common for all languages.     
-* `<source-type>/<test-case>/<target-type>/objectbox-model.<target-type-ext>.expected` is the expected model JSON file, it's common for all languages.
-    * again with an exception to `go` where the target type isn't present in the path
+* `<source-type>/<test-case>/<target-type>/objectbox-model.<target-type-ext>.expected` is the expected
+    language-specific model file generated from the model JSON, e.g. `fbs/typeful/cpp/objectbox-model.h.expected`
+    * again with an exception to `go` where the target type isn't present in the path,
+      e.g. `go/typeful/objectbox-model.go.expected`
 * there can be a `<source-type>/<test-case>/objectbox-model.json.initial` 
     * it would be used as an initial value for the model JSON file before executing the generator,
     * otherwise (if not present), the initial model JSON isn't present (starting new model)
