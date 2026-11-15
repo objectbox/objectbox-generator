@@ -56,6 +56,11 @@ func TestRuntimeRemovedProperties(t *testing.T) {
 		filepath.Join(runtimeDir, "removed", "removed.before.fbs"), filepath.Join(runtimeDir, "removed", "removed.fbs"))
 }
 
+func TestRuntimeNaNAsNull(t *testing.T) {
+	runtimeTest(t, "nan-as-null", &jsgenerator.JSGenerator{NaNAsNull: true},
+		filepath.Join(runtimeDir, "nan-as-null", "nan-as-null.fbs"))
+}
+
 // runtimeTest generates the bindings for the given schema files and runs testdata/runtime/<caseName>/test.mjs
 // against them. Multiple schema files are generated one after the other as the same source file,
 // sharing the model JSON, e.g. to test the bindings after a property was removed from the schema.

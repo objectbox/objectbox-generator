@@ -28,6 +28,7 @@ import (
 	"strings"
 	"testing"
 
+	jsgenerator "github.com/objectbox/objectbox-generator/v4/internal/generator/js"
 	"github.com/objectbox/objectbox-generator/v4/test/assert"
 )
 
@@ -55,6 +56,8 @@ func TestLint(t *testing.T) {
 	var schema = func(dir, name string) string { return filepath.Join(dir, name, name+".fbs") }
 	generateInto(t, filepath.Join(outDir, "relations"), "relations", nil, schema("testdata", "relations"))
 	generateInto(t, filepath.Join(outDir, "typeful"), "typeful", nil, schema("testdata", "typeful"))
+	generateInto(t, filepath.Join(outDir, "typeful-nan-as-null"), "typeful", &jsgenerator.JSGenerator{NaNAsNull: true},
+		schema("testdata", "typeful"))
 	generateInto(t, filepath.Join(outDir, "unsigned"), "unsigned", nil, schema(runtimeDir, "unsigned"))
 	generateInto(t, filepath.Join(outDir, "names"), "names", nil, schema(runtimeDir, "names"))
 	generateInto(t, filepath.Join(outDir, "removed"), "removed", nil,
