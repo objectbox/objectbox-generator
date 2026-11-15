@@ -1,0 +1,8 @@
+// The schema before removing properties; generated first to build up the model (see removed.fbs).
+
+table Removed {
+    id: ulong;
+    a: int;
+    b: int;
+    c: string;
+}

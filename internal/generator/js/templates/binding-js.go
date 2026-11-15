@@ -66,7 +66,8 @@ export class {{ $entity.Name }} {
 			{{- end }}
 		{{- end }}
 
-		fbb.startObject({{ len $entity.Properties }});
+		{{/* The vtable must cover the highest slot (property ID - 1); it exceeds the property count after removals. */ -}}
+		fbb.startObject({{ $entity.LastPropertyId.GetId }});
 		{{- range $property := $entity.Properties }}
 			{{- if $property.Meta.Optional}}
 				if (object.{{$property.Meta.JsName}})

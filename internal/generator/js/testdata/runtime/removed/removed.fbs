@@ -1,0 +1,6 @@
+// The schema after removing properties a and b (see removed.before.fbs): c keeps its ID (4), leaving a gap.
+
+table Removed {
+    id: ulong;
+    c: string;
+}
