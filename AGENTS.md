@@ -26,9 +26,12 @@ go clean -testcache     # clean the test cache
 Running a subset (test flags are defined per package, so always target the package):
 
 ```bash
-# JS golden-file tests (JS is not part of test/comparison)
-go test ./internal/generator/js/ -run TestGenerateRelations -count=1
-go test ./internal/generator/js/ -update          # rewrite testdata/*/*.expected
+# JS tests (not part of test/comparison); need Node and `npm ci` in internal/generator/js/testdata/runtime,
+# otherwise most of them are skipped
+go test ./internal/generator/js/ -count=1
+go test ./internal/generator/js/ -run TestRuntimeTypeful -count=1 -v
+# Opt-in JS DB smoke tests against the real ObjectBox JS runtime (see internal/generator/js/testdata/db/README.md)
+OBX_JS_RUNTIME_DIR=/path/to/built/objectbox-typescript go test ./internal/generator/js/ -run TestDb -count=1 -v
 
 # Comparison (golden-file) tests; conf keys: fbs-c, fbs-cpp, fbs-cpp11, go
 go test ./test/comparison/ -count=1 -args -target=fbs-cpp/typeful   # one conf/case
@@ -94,7 +97,7 @@ generation output is still compared.
 ## Making changes
 
 - **Testing policy: golden-file tests are discouraged; prefer behavioral tests.**
-  Golden files (the `.expected` files in `test/comparison` and `internal/generator/js/testdata`)
+  Golden files (the `.expected` files in `test/comparison`)
   lead to "change avalanches": a small generator change rewrites large amounts of expected output,
   and the real change drowns in the diff, so reviewers miss errors.
   Don't add new golden test cases or `.expected` files.
@@ -108,9 +111,13 @@ generation output is still compared.
     `test/integration/cmake` is slower and needs network access:
     its CMake projects `FetchContent` objectbox-c from GitHub.
   - Go: `go test ./test/comparison/ -count=1 -args -target=go`
-  - JS: `go test ./internal/generator/js/`.
-    JS has no compile/run harness in this repo, so these golden files are its only automated tests.
-    Read the generated JS diff closely.
+  - JS: `go test ./internal/generator/js/` runs the generated code under Node against stubs of the runtime
+    (`testdata/runtime`), lints all generated files with ESLint (`TestLint`),
+    and checks that a second generator run produces the same output.
+    For full DB round-trips, also run the opt-in smoke tests (`TestDb*`, see `testdata/db/README.md`)
+    against a runtime version that supports what the generator emits.
+    When the generated code uses more of the runtime API, extend the stubs in `testdata/runtime/stubs/`;
+    as the stubs can drift from the real runtime, run the smoke tests then, too.
 - **`model/`, `merge.go`, `binding/` or `generator.go`:** this affects every language, so run `make test`.
 - **New property type:** add it in `model/constants.go` (`PropertyType*` and `PropertyTypeNames`).
   The numeric values must match objectbox-c.
@@ -128,8 +135,9 @@ generation output is still compared.
   - Negative comparison case: a `*.fail.<ext>` source that declares the expected error in a comment,
     either `// ERROR = <text>` or `/* ERROR:` with the text on the following lines and `*/` at the end.
     These assert an error message, not generated output, so they don't cause change avalanches.
-  - JS has no behavioral test harness in this repo yet:
-    ask how new JS behavior should be tested instead of extending the golden files.
+  - JS: add a runtime test case (a `testdata/runtime/<case>/test.mjs` and a `TestRuntime*` function)
+    and add new schemas to `TestLint`.
+    Extend the DB smoke tests (`testdata/db/`) only sparingly, for what the stubs can't cover.
 
 ## Conventions & gotchas
 
