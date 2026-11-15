@@ -47,6 +47,10 @@ func TestRuntimeUnsigned(t *testing.T) {
 	runtimeTest(t, "unsigned", nil, filepath.Join(runtimeDir, "unsigned", "unsigned.fbs"))
 }
 
+func TestRuntimeNames(t *testing.T) {
+	runtimeTest(t, "names", nil, filepath.Join(runtimeDir, "names", "names.fbs"))
+}
+
 // runtimeTest generates the bindings for the given schema files and runs testdata/runtime/<caseName>/test.mjs
 // against them. Multiple schema files are generated one after the other as the same source file,
 // sharing the model JSON, e.g. to test the bindings after a property was removed from the schema.

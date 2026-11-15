@@ -117,7 +117,7 @@ var funcMap = template.FuncMap{
 	"ToUpper": strings.ToUpper,
 
 	"AddField": func(property model.Property) string {
-		varName := "object." + property.Name
+		varName := "object." + jsName(property)
 		isId := (property.Flags & model.PropertyFlagId) != 0
 
 		var str string
@@ -158,7 +158,7 @@ var funcMap = template.FuncMap{
 		case model.PropertyTypeRelation:
 			// To-one relation: the target ID is stored as an inline int64, but only if a target is set -
 			// the property has the IndexPartialSkipZero flag, i.e. zero/absent means "no target".
-			idVar := property.Name + "_targetId"
+			idVar := jsName(property) + "_targetId"
 			return fmt.Sprint(
 				"const ", idVar, " = ", varName, "?.targetId ?? BigInt(0);\n",
 				"        if (", idVar, " !== BigInt(0)) {\n",
@@ -180,8 +180,8 @@ var funcMap = template.FuncMap{
 	},
 
 	"CreateOffsetProperty": func(property model.Property) string {
-		offsetVar := property.Name + "_offset"
-		fieldVar := "object." + property.Name
+		offsetVar := jsName(property) + "_offset"
+		fieldVar := "object." + jsName(property)
 
 		// Null values are not written at all - the offset stays 0 and AddFieldOffset skips the field.
 		// Without the guard, e.g. fbb.createString(null) would produce a corrupt offset that gets stored.
@@ -205,7 +205,7 @@ var funcMap = template.FuncMap{
 				// Null elements are rejected: fbb.createString(null) would produce a corrupt offset that gets stored.
 				"            const elementOffsets = ", fieldVar, ".map((s) => {\n",
 				"                if (s == null) {\n",
-				"                    throw new TypeError('", property.Entity.Name, ".", property.Name,
+				"                    throw new TypeError('", property.Entity.Name, ".", jsName(property),
 				" must not contain null or undefined elements');\n",
 				"                }\n",
 				"                return fbb.createString(s);\n",
@@ -241,7 +241,7 @@ var funcMap = template.FuncMap{
 	},
 
 	"AddFieldOffset": func(property model.Property) string {
-		offsetVarName := property.Name + "_offset"
+		offsetVarName := jsName(property) + "_offset"
 		// Offset 0 means the value was null and thus must not be written (see CreateOffsetProperty).
 		return fmt.Sprint("if (", offsetVarName, ") fbb.addFieldOffset(", property.FbSlot(), ", ", offsetVarName, ");")
 	},
@@ -251,13 +251,13 @@ var funcMap = template.FuncMap{
 		if err != nil {
 			panic(err)
 		}
-		offsetVarName := property.Name + "_offset"
+		offsetVarName := jsName(property) + "_offset"
 		return fmt.Sprint("const ", offsetVarName, " = bb.__offset(bbPos, ", value, ");")
 	},
 
 	"ReadProperty": func(property model.Property) string {
-		offsetVarName := property.Name + "_offset"
-		assignLhs := "outObject." + property.Name + " = "
+		offsetVarName := jsName(property) + "_offset"
+		assignLhs := "outObject." + jsName(property) + " = "
 
 		// The expression to read the value from the buffer; only valid if the field is present (offset != 0).
 		var readExpr string
@@ -287,7 +287,7 @@ var funcMap = template.FuncMap{
 		case model.PropertyTypeRelation:
 			// To-one relation: the ToOne field itself exists via the class-field initializer;
 			// only its target ID is stored, with zero/absent meaning "no target".
-			return fmt.Sprint("outObject.", property.Name, ".targetId = ", offsetVarName,
+			return fmt.Sprint("outObject.", jsName(property), ".targetId = ", offsetVarName,
 				" ? bb.readInt64(bbPos + ", offsetVarName, ") : BigInt(0);")
 		case model.PropertyTypeByteVector:
 			// Copies the bytes, interpreting them according to the schema type: [ubyte] or [byte]
@@ -489,13 +489,22 @@ func modelHasHnsw(m *model.ModelInfo, predicate func(*model.HnswParams) bool) bo
 	return false
 }
 
+// jsName returns the name of the property's field in JS objects (and the base for local variable names).
+// It differs from the property's name in the model if a name annotation renames the property in the database.
+func jsName(property model.Property) string {
+	if meta, ok := property.Meta.(interface{ JsName() string }); ok {
+		return meta.JsName()
+	}
+	return property.Name
+}
+
 // scalarVectorOffsetCode builds the toFlatbuffers statements creating a FlatBuffers vector for a
 // vector property with scalar elements of the given size (in bytes). addElement is a fmt-style
 // pattern for the element-write statement(s), receiving the element expression; the loop runs in
 // reverse order because FlatBuffers vectors are built back-to-front.
 func scalarVectorOffsetCode(property model.Property, elemSize int, addElement string) string {
-	offsetVar := property.Name + "_offset"
-	fieldVar := "object." + property.Name
+	offsetVar := jsName(property) + "_offset"
+	fieldVar := "object." + jsName(property)
 	return fmt.Sprint(
 		"let ", offsetVar, " = 0;\n",
 		"        if (", fieldVar, " != null) {\n",
@@ -511,8 +520,8 @@ func scalarVectorOffsetCode(property model.Property, elemSize int, addElement st
 // or null if the field is absent. readElement is a fmt-style pattern for the element-read
 // expression, receiving the element's buffer position.
 func vectorReadCode(property model.Property, elemSize int, readElement string) string {
-	offsetVar := property.Name + "_offset"
-	outVar := "outObject." + property.Name
+	offsetVar := jsName(property) + "_offset"
+	outVar := "outObject." + jsName(property)
 	var elemPos = "start + i"
 	if elemSize > 1 {
 		elemPos = fmt.Sprintf("start + i * %d", elemSize)
@@ -534,14 +543,14 @@ func vectorReadCode(property model.Property, elemSize int, readElement string) s
 // assigning null if the field is absent. assignCode runs with the vector's start position and
 // length in scope (const start/len) and must assign the property value.
 func byteVectorReadCode(property model.Property, assignCode string) string {
-	offsetVar := property.Name + "_offset"
+	offsetVar := jsName(property) + "_offset"
 	return fmt.Sprint(
 		"if (", offsetVar, ") {\n",
 		"            const start = bb.__vector(bbPos + ", offsetVar, ");\n",
 		"            const len = bb.__vector_len(bbPos + ", offsetVar, ");\n",
 		"            ", assignCode, "\n",
 		"        } else {\n",
-		"            outObject.", property.Name, " = null;\n",
+		"            outObject.", jsName(property), " = null;\n",
 		"        }")
 }
 

@@ -56,6 +56,7 @@ func TestLint(t *testing.T) {
 	generateInto(t, filepath.Join(outDir, "relations"), "relations", nil, schema("testdata", "relations"))
 	generateInto(t, filepath.Join(outDir, "typeful"), "typeful", nil, schema("testdata", "typeful"))
 	generateInto(t, filepath.Join(outDir, "unsigned"), "unsigned", nil, schema(runtimeDir, "unsigned"))
+	generateInto(t, filepath.Join(outDir, "names"), "names", nil, schema(runtimeDir, "names"))
 	// An entity with flags (sync) covers the conditional OBXEntityFlags import of the model file.
 	var syncedSchema = filepath.Join(t.TempDir(), "synced.fbs")
 	assert.NoErr(t, os.WriteFile(syncedSchema, []byte("/// objectbox:sync\ntable Synced {\n    id: ulong;\n}\n"), 0600))
