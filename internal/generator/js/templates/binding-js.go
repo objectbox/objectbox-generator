@@ -58,7 +58,7 @@ export class {{ $entity.Name }} {
 		fbb.clear();
 
 		{{- range $property := $entity.Properties }}
-			{{- $code := CreateOffsetProperty $property }}
+			{{- $code := CreateOffsetProperty $property $.EmptyStringAsNull }}
 			{{- if $code }}
 		{{ $code }}
 			{{- end }}
@@ -70,7 +70,7 @@ export class {{ $entity.Name }} {
 			{{- if $property.Meta.Optional}}
 				if (object.{{$property.Meta.JsName}})
 			{{- end }}
-			{{- if CreateOffsetProperty $property }}
+			{{- if CreateOffsetProperty $property $.EmptyStringAsNull }}
 		{{ AddFieldOffset $property }}
 			{{- else }}
 				{{- if and $.NaNAsNull $property.Meta.FbIsFloatingPoint }}

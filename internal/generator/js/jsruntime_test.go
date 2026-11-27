@@ -61,6 +61,11 @@ func TestRuntimeNaNAsNull(t *testing.T) {
 		filepath.Join(runtimeDir, "nan-as-null", "nan-as-null.fbs"))
 }
 
+func TestRuntimeEmptyStringAsNull(t *testing.T) {
+	runtimeTest(t, "empty-string-as-null", &jsgenerator.JSGenerator{EmptyStringAsNull: true},
+		filepath.Join(runtimeDir, "empty-string-as-null", "empty-string-as-null.fbs"))
+}
+
 // runtimeTest generates the bindings for the given schema files and runs testdata/runtime/<caseName>/test.mjs
 // against them. Multiple schema files are generated one after the other as the same source file,
 // sharing the model JSON, e.g. to test the bindings after a property was removed from the schema.

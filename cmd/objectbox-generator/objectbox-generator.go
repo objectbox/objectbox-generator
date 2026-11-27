@@ -95,10 +95,10 @@ func (cmd *command) ConfigureFlags() {
 	cmd.langs["js"] = flag.Bool("js", false, "generate JS code")
 	cmd.langs["go"] = flag.Bool("go", false, "generate Go code")
 
-	// for c++ generator
+	// for the C++ generator; the *-as-null flags also for the JS generator
 	cmd.optional = flag.String("optional", "", "C++ wrapper type to use for fields annotated \"optional\"; one of: std::optional, std::unique_ptr, std::shared_ptr")
-	cmd.empty_string_as_null = flag.Bool("empty-string-as-null", false, "C++: empty strings are treated as 0 (null)")
-	cmd.nan_as_null = flag.Bool("nan-as-null", false, "C++: NaNs are treated as 0 (null)")
+	cmd.empty_string_as_null = flag.Bool("empty-string-as-null", false, "C++, JS: empty strings are treated as 0 (null); JS reads them back as null")
+	cmd.nan_as_null = flag.Bool("nan-as-null", false, "C++, JS: NaNs are treated as 0 (null); JS reads them back as null")
 }
 
 func (cmd *command) ParseFlags(remainingPosArgs *[]string, options *generator.Options) error {

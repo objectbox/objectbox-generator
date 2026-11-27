@@ -1,0 +1,7 @@
+// String properties, generated with the EmptyStringAsNull option.
+
+table Strings {
+    id: ulong;
+    text: string;
+    texts: [string];
+}

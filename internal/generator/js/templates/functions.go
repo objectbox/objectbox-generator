@@ -179,7 +179,7 @@ var funcMap = template.FuncMap{
 		return str
 	},
 
-	"CreateOffsetProperty": func(property model.Property) string {
+	"CreateOffsetProperty": func(property model.Property, emptyStringAsNull bool) string {
 		offsetVar := jsName(property) + "_offset"
 		fieldVar := "object." + jsName(property)
 
@@ -191,6 +191,11 @@ var funcMap = template.FuncMap{
 
 		switch property.Type {
 		case model.PropertyTypeString:
+			if emptyStringAsNull {
+				// Empty strings are not written either, so they read back as null (like in C++, not for vector elements)
+				return fmt.Sprint("const ", offsetVar, " = ", fieldVar, " != null && ", fieldVar, " !== '' ? ",
+					"fbb.createString(", fieldVar, ") : 0;")
+			}
 			return guarded(fmt.Sprint("fbb.createString(", fieldVar, ")"))
 		case model.PropertyTypeByteVector:
 			return guarded(fmt.Sprint("fbb.createByteVector(", fieldVar, ")"))

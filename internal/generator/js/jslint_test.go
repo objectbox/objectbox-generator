@@ -58,6 +58,8 @@ func TestLint(t *testing.T) {
 	generateInto(t, filepath.Join(outDir, "typeful"), "typeful", nil, schema("testdata", "typeful"))
 	generateInto(t, filepath.Join(outDir, "typeful-nan-as-null"), "typeful", &jsgenerator.JSGenerator{NaNAsNull: true},
 		schema("testdata", "typeful"))
+	generateInto(t, filepath.Join(outDir, "typeful-empty-string-as-null"), "typeful",
+		&jsgenerator.JSGenerator{EmptyStringAsNull: true}, schema("testdata", "typeful"))
 	generateInto(t, filepath.Join(outDir, "unsigned"), "unsigned", nil, schema(runtimeDir, "unsigned"))
 	generateInto(t, filepath.Join(outDir, "names"), "names", nil, schema(runtimeDir, "names"))
 	generateInto(t, filepath.Join(outDir, "removed"), "removed", nil,
