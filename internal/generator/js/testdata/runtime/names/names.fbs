@@ -1,0 +1,15 @@
+// Properties renamed in the database with a name annotation; the JS objects keep the schema names.
+
+table Customer {
+    id: ulong;
+}
+
+table Order {
+    id: ulong;
+
+    /// objectbox:name=dbLabel
+    label: string;
+
+    /// objectbox:relation=Customer, name=customerId
+    customer: ulong;
+}

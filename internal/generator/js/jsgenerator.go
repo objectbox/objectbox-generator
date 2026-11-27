@@ -93,6 +93,10 @@ func (gen *JSGenerator) WriteBindingFiles(sourceFile string, options generator.O
 
 	var bindingFile = gen.BindingFiles(sourceFile, options)[0]
 
+	if err = checkRelationTargets(mergedModel, sourceFile); err != nil {
+		return err
+	}
+
 	// First generate the binding source
 	var bindingSource []byte
 	if bindingSource, err = gen.generateBindingFile(bindingFile, mergedModel); err != nil {
@@ -113,6 +117,36 @@ func (gen *JSGenerator) WriteBindingFiles(sourceFile string, options generator.O
 		return err2
 	}
 
+	return nil
+}
+
+// checkRelationTargets returns an error if a relation of an entity from the given source file targets an entity
+// from another file. The binding refers to the target's class, but can't import it:
+// files are generated one at a time, so the file defining the target isn't known.
+func checkRelationTargets(modelInfo *model.ModelInfo, sourceFile string) error {
+	var entities = modelInfo.EntitiesWithMeta()
+	var inFile = make(map[string]bool)
+	for _, entity := range entities {
+		inFile[entity.Name] = true
+	}
+
+	var errorFor = func(target string, entity *model.Entity, relation string) error {
+		return fmt.Errorf("relation target %s of %s.%s is not defined in %s; "+
+			"JS bindings currently support relations only to entities from the same .fbs file",
+			target, entity.Name, relation, filepath.Base(sourceFile))
+	}
+	for _, entity := range entities {
+		for _, property := range entity.Properties {
+			if property.RelationTarget != "" && !inFile[property.RelationTarget] {
+				return errorFor(property.RelationTarget, entity, property.Name)
+			}
+		}
+		for _, relation := range entity.Relations {
+			if !inFile[relation.Target.Name] {
+				return errorFor(relation.Target.Name, entity, relation.Name)
+			}
+		}
+	}
 	return nil
 }
 

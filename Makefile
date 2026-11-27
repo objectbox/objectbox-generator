@@ -44,6 +44,9 @@ depend:			## Build dependencies
 test-depend: depend		## Build test dependencies
 	./third_party/flatcc/build.sh
 	./third_party/objectbox-c/get-objectbox-c.sh
+	@# The JS runtime and lint tests (internal/generator/js) need npm packages (flatbuffers, eslint); without npm, they're skipped
+	if command -v npm >/dev/null; then cd internal/generator/js/testdata/runtime && npm ci --no-audit --no-fund; \
+	else echo "npm not found: the JS runtime and lint tests will be skipped"; fi
 
 info:
 	go version

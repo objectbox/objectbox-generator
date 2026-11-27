@@ -42,6 +42,7 @@ var supportedEntityAnnotations = map[string]bool{
 var supportedPropertyAnnotations = map[string]bool{
 	"date":                                 true,
 	"date-nano":                            true,
+	"flex":                                 true,
 	"id":                                   true,
 	"id-companion":                         true,
 	"index":                                true,
@@ -172,12 +173,20 @@ func (r *fbSchemaReader) readObjectField(entity *model.Entity, field *reflection
 			switch fbsElBaseType {
 			case reflection.BaseTypeString:
 				property.Type = model.PropertyTypeStringVector
-			case reflection.BaseTypeByte:
-				fallthrough
-			case reflection.BaseTypeUByte:
+			case reflection.BaseTypeBool:
+				property.Type = model.PropertyTypeBoolVector
+			case reflection.BaseTypeByte, reflection.BaseTypeUByte:
 				property.Type = model.PropertyTypeByteVector
+			case reflection.BaseTypeShort, reflection.BaseTypeUShort:
+				property.Type = model.PropertyTypeShortVector
+			case reflection.BaseTypeInt, reflection.BaseTypeUInt:
+				property.Type = model.PropertyTypeIntVector
+			case reflection.BaseTypeLong, reflection.BaseTypeULong:
+				property.Type = model.PropertyTypeLongVector
 			case reflection.BaseTypeFloat:
 				property.Type = model.PropertyTypeFloatVector
+			case reflection.BaseTypeDouble:
+				property.Type = model.PropertyTypeDoubleVector
 			default:
 				return fmt.Errorf("unsupported vector element type: %s", reflection.EnumNamesBaseType[fbsElBaseType])
 			}

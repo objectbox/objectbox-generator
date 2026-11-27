@@ -1,0 +1,13 @@
+// Unsigned and signed integer types whose JS read-back depends on the signedness of the schema type.
+
+table Unsigned {
+    id: ulong;
+    ubyte: ubyte;
+    ushort: ushort;
+    uint: uint;
+    ulong: ulong;
+    bytes: [byte];
+    ushorts: [ushort];
+    uints: [uint];
+    ulongs: [ulong];
+}

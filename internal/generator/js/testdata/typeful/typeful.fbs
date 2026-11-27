@@ -1,0 +1,50 @@
+// Test schema covering all property types supported by the JS generator:
+// scalars, date/date-nano, flex, and all vector types,
+// plus a value index, a unique property and an HNSW-indexed float vector.
+
+table Typeful {
+    id: ulong;
+
+    bool: bool;
+    byte: byte;
+    short: short;
+
+    /// objectbox:index
+    int: int;
+
+    long: long;
+    float: float;
+    double: double;
+
+    /// objectbox:unique
+    string: string;
+
+    /// objectbox:date
+    date: long;
+
+    /// objectbox:date-nano
+    dateNano: long;
+
+    /// objectbox:flex
+    flex: [ubyte];
+
+    bools: [bool];
+    bytes: [ubyte];
+    shorts: [short];
+    ints: [int];
+    longs: [long];
+
+    /// objectbox:index=hnsw
+    /// objectbox:hnsw-dimensions=2, hnsw-distance-type=Euclidean
+    /// objectbox:hnsw-neighbors-per-node=16, hnsw-flags=DebugLogs|VectorCacheSimdPaddingOff
+    floats: [float];
+
+    doubles: [double];
+    strings: [string];
+
+    /// objectbox:date
+    dates: [long];
+
+    /// objectbox:date-nano
+    dateNanos: [long];
+}

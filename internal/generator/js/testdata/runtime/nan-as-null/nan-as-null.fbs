@@ -1,0 +1,7 @@
+// Floating point properties, generated with the NaNAsNull option.
+
+table Floats {
+    id: ulong;
+    float: float;
+    double: double;
+}

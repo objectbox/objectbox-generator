@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "description": "Runs generated JS bindings under Node against stubs of the ObjectBox JS runtime; see README.md",
+  "type": "module",
+  "imports": {
+    "#objectbox/js/*": "./stubs/*"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.14.0",
+    "flatbuffers": "25.9.23"
+  }
+}

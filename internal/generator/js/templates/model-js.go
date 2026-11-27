@@ -30,7 +30,7 @@ var JsModelTemplate = template.Must(template.New("model-js").Funcs(funcMap).Pars
 // https://objectbox.io, https://github.com/objectbox/objectbox-generator
 
 import { getCore } from '#objectbox/js/core/index.js';
-import { OBXEntityFlags, OBXPropertyFlags, OBXPropertyType } from '#objectbox/js/core/enums.js';
+import { {{ if ModelHasEntityFlags .Model }}OBXEntityFlags, {{ end }}OBXPropertyFlags, OBXPropertyType{{ if ModelHasHnswDistanceType .Model }}, OBXVectorDistanceType{{ end }}{{ if ModelHasHnswFlags .Model }}, OBXHnswFlags{{ end }} } from '#objectbox/js/core/enums.js';
 
 /**
  * Initialize an ObjectBox model for all entities.
@@ -41,7 +41,8 @@ export function createModel() {
     const core = getCore();
     const model = core.obx_model();
 
-	{{ range $entity := .Model.Entities -}}
+	{{- range $entity := .Model.Entities }}
+
 	core.obx_model_entity(model, '{{$entity.Name}}', {{$entity.Id.GetId}}, {{$entity.Id.GetUid}}n);
 	{{- with $entity.Flags}}
 	core.obx_model_entity_flags(model, {{CoreEntityFlags .}});
@@ -56,7 +57,7 @@ export function createModel() {
 	core.obx_model_property_index_hnsw_dimensions(model, {{$property.HnswParams.Dimensions}});
 	{{- end -}}
 	{{- if $property.HnswParams.DistanceType}}
-	core.obx_model_property_index_hnsw_distance_type(model, OBXVectorDistanceType_{{ $property.HnswParams.DistanceType }});
+	core.obx_model_property_index_hnsw_distance_type(model, OBXVectorDistanceType.{{ $property.HnswParams.DistanceType }});
 	{{- end -}}
 	{{- if $property.HnswParams.NeighborsPerNode}}
 	core.obx_model_property_index_hnsw_neighbors_per_node(model, {{ $property.HnswParams.NeighborsPerNode }});

@@ -1,0 +1,22 @@
+// Test schema covering both relation kinds:
+// - a to-one relation property (Order.customer)
+// - a standalone to-many relation (Order.tags)
+
+table Customer {
+    id: ulong;
+    name: string;
+}
+
+/// objectbox:relation(to=Tag, name=tags)
+table Order {
+    id: ulong;
+    label: string;
+
+    /// objectbox:relation=Customer
+    customer: ulong;
+}
+
+table Tag {
+    id: ulong;
+    name: string;
+}
