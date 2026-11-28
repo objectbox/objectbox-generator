@@ -38,44 +38,46 @@ var EntityFlagNames = map[EntityFlags]string{
 type PropertyFlags int32
 
 const (
-	PropertyFlagId                   PropertyFlags = 1
-	PropertyFlagNonPrimitiveType     PropertyFlags = 2
-	PropertyFlagNotNull              PropertyFlags = 4
-	PropertyFlagIndexed              PropertyFlags = 8
-	PropertyFlagReserved             PropertyFlags = 16
-	PropertyFlagUnique               PropertyFlags = 32
-	PropertyFlagIdMonotonicSequence  PropertyFlags = 64
-	PropertyFlagIdSelfAssignable     PropertyFlags = 128
-	PropertyFlagIndexPartialSkipNull PropertyFlags = 256
-	PropertyFlagIndexPartialSkipZero PropertyFlags = 512
-	PropertyFlagVirtual              PropertyFlags = 1024
-	PropertyFlagIndexHash            PropertyFlags = 2048
-	PropertyFlagIndexHash64          PropertyFlags = 4096
-	PropertyFlagUnsigned             PropertyFlags = 8192
-	PropertyFlagIdCompanion          PropertyFlags = 16384
-	PropertyFlagSyncClock            PropertyFlags = 131072
-	PropertyFlagSyncPrecedence       PropertyFlags = 262144
+	PropertyFlagId                      PropertyFlags = 1
+	PropertyFlagNonPrimitiveType        PropertyFlags = 2
+	PropertyFlagNotNull                 PropertyFlags = 4
+	PropertyFlagIndexed                 PropertyFlags = 8
+	PropertyFlagReserved                PropertyFlags = 16
+	PropertyFlagUnique                  PropertyFlags = 32
+	PropertyFlagIdMonotonicSequence     PropertyFlags = 64
+	PropertyFlagIdSelfAssignable        PropertyFlags = 128
+	PropertyFlagIndexPartialSkipNull    PropertyFlags = 256
+	PropertyFlagIndexPartialSkipZero    PropertyFlags = 512
+	PropertyFlagVirtual                 PropertyFlags = 1024
+	PropertyFlagIndexHash               PropertyFlags = 2048
+	PropertyFlagIndexHash64             PropertyFlags = 4096
+	PropertyFlagUnsigned                PropertyFlags = 8192
+	PropertyFlagIdCompanion             PropertyFlags = 16384
+	PropertyFlagUniqueOnConflictReplace PropertyFlags = 32768
+	PropertyFlagSyncClock               PropertyFlags = 131072
+	PropertyFlagSyncPrecedence          PropertyFlags = 262144
 )
 
 // PropertyFlagNames assigns a name to each PropertyFlag
 var PropertyFlagNames = map[PropertyFlags]string{
-	PropertyFlagId:                   "Id",
-	PropertyFlagNonPrimitiveType:     "NonPrimitiveType",
-	PropertyFlagNotNull:              "NotNull",
-	PropertyFlagIndexed:              "Indexed",
-	PropertyFlagReserved:             "Reserved",
-	PropertyFlagUnique:               "Unique",
-	PropertyFlagIdMonotonicSequence:  "IdMonotonicSequence",
-	PropertyFlagIdSelfAssignable:     "IdSelfAssignable",
-	PropertyFlagIndexPartialSkipNull: "IndexPartialSkipNull",
-	PropertyFlagIndexPartialSkipZero: "IndexPartialSkipZero",
-	PropertyFlagVirtual:              "Virtual",
-	PropertyFlagIndexHash:            "IndexHash",
-	PropertyFlagIndexHash64:          "IndexHash64",
-	PropertyFlagUnsigned:             "Unsigned",
-	PropertyFlagIdCompanion:          "IdCompanion",
-	PropertyFlagSyncClock:            "SyncClock",
-	PropertyFlagSyncPrecedence:       "SyncPrecedence",
+	PropertyFlagId:                      "Id",
+	PropertyFlagNonPrimitiveType:        "NonPrimitiveType",
+	PropertyFlagNotNull:                 "NotNull",
+	PropertyFlagIndexed:                 "Indexed",
+	PropertyFlagReserved:                "Reserved",
+	PropertyFlagUnique:                  "Unique",
+	PropertyFlagIdMonotonicSequence:     "IdMonotonicSequence",
+	PropertyFlagIdSelfAssignable:        "IdSelfAssignable",
+	PropertyFlagIndexPartialSkipNull:    "IndexPartialSkipNull",
+	PropertyFlagIndexPartialSkipZero:    "IndexPartialSkipZero",
+	PropertyFlagVirtual:                 "Virtual",
+	PropertyFlagIndexHash:               "IndexHash",
+	PropertyFlagIndexHash64:             "IndexHash64",
+	PropertyFlagUnsigned:                "Unsigned",
+	PropertyFlagIdCompanion:             "IdCompanion",
+	PropertyFlagUniqueOnConflictReplace: "UniqueOnConflictReplace",
+	PropertyFlagSyncClock:               "SyncClock",
+	PropertyFlagSyncPrecedence:          "SyncPrecedence",
 }
 
 // PropertyType is an identifier of a property type corresponding with objectbox-c

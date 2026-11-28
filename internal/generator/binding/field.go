@@ -130,6 +130,15 @@ func (field *Field) ProcessAnnotations(a map[string]*Annotation) error {
 	if a["unique"] != nil {
 		field.ModelProperty.AddFlag(model.PropertyFlagUnique)
 
+		// the on-conflict strategy: fail (default) or replace (the object being put replaces the conflicting one)
+		switch strings.ToLower(a["unique"].Value) {
+		case "", "fail":
+		case "replace":
+			field.ModelProperty.AddFlag(model.PropertyFlagUniqueOnConflictReplace)
+		default:
+			return fmt.Errorf("unknown unique on-conflict strategy '%s'; expecting fail or replace", a["unique"].Value)
+		}
+
 		// add a default index type, unless specified otherwise
 		if a["index"] == nil {
 			a["index"] = &Annotation{}

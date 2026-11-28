@@ -10,6 +10,8 @@ Go
 * Fail for standalone (many-to-many) relations with the same name in an entity (e.g. from embedded structs);
   previously, they silently shared one relation
 * Standalone (many-to-many) relations have their names in the model (requires ObjectBox Go with `Model.RelationName()`)
+* Unique on-conflict strategy "replace": `objectbox:"unique:replace"` replaces (deletes) an existing conflicting object
+  on put; unknown strategies fail (also for C/C++ and JS, which accept `unique=replace` now, too)
 
 ## 5.1.0-beta (2026-01-08)
 
