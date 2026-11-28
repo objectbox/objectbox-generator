@@ -1,6 +1,13 @@
 ObjectBox Generator changelog
 =============================
 
+## Next release
+
+Go
+
+* Sync conflict resolution: `objectbox:"sync-clock"` and `objectbox:"sync-precedence"` annotations
+  for a 64-bit integer property of a sync-enabled entity (requires ObjectBox Go with library 5.3.1+)
+
 ## 5.1.0-beta (2026-01-08)
 
 TypeScript/JavaScript

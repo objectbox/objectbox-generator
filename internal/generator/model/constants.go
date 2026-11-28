@@ -53,6 +53,8 @@ const (
 	PropertyFlagIndexHash64          PropertyFlags = 4096
 	PropertyFlagUnsigned             PropertyFlags = 8192
 	PropertyFlagIdCompanion          PropertyFlags = 16384
+	PropertyFlagSyncClock            PropertyFlags = 131072
+	PropertyFlagSyncPrecedence       PropertyFlags = 262144
 )
 
 // PropertyFlagNames assigns a name to each PropertyFlag
@@ -72,6 +74,8 @@ var PropertyFlagNames = map[PropertyFlags]string{
 	PropertyFlagIndexHash64:          "IndexHash64",
 	PropertyFlagUnsigned:             "Unsigned",
 	PropertyFlagIdCompanion:          "IdCompanion",
+	PropertyFlagSyncClock:            "SyncClock",
+	PropertyFlagSyncPrecedence:       "SyncPrecedence",
 }
 
 // PropertyType is an identifier of a property type corresponding with objectbox-c

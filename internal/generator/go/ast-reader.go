@@ -63,6 +63,8 @@ var supportedPropertyAnnotations = map[string]bool{
 	"unique":       true,
 	"external-name": true,
 	"external-type": true,
+	"sync-clock":      true,
+	"sync-precedence": true,
 }
 
 // astReader contains information about the processed set of Entities
@@ -254,6 +256,10 @@ func (r *astReader) createEntityFromAst(strct *ast.StructType, name string, comm
 			idProp.Meta.(*Property).Name, idProp.Meta.(*Property).GoType, entity.Name)
 	} else {
 		idProp.Meta.(*Property).FbType = "Uint64" // always stored as Uint64
+	}
+
+	if err := modelEntity.ValidateSyncClockPrecedence(); err != nil {
+		return fmt.Errorf("%s on entity %s", err, entity.Name)
 	}
 
 	r.model.Entities = append(r.model.Entities, modelEntity)

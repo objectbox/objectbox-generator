@@ -214,6 +214,10 @@ func (field *Field) ProcessAnnotations(a map[string]*Annotation) error {
 		}
 	}
 
+	if err := field.processSyncClockPrecedence(a); err != nil {
+		return err
+	}
+
 	if a["optional"] != nil {
 		field.Optional = a["optional"].Value
 	}
@@ -312,5 +316,38 @@ func (field *Field) ProcessAnnotations(a map[string]*Annotation) error {
 		field.ModelProperty.HnswParams.Flags = &flags
 	}
 
+	return nil
+}
+
+// processSyncClockPrecedence handles the "sync-clock" and "sync-precedence" annotations.
+// Call it after the annotations changing the type (e.g. date, relation) were processed.
+// Note: only one property per entity may have each flag; see model.Entity.ValidateSyncClockPrecedence().
+func (field *Field) processSyncClockPrecedence(a map[string]*Annotation) error {
+	if a["sync-clock"] == nil && a["sync-precedence"] == nil {
+		return nil
+	}
+	if a["sync-clock"] != nil && a["sync-precedence"] != nil {
+		return errors.New("sync-clock and sync-precedence annotations cannot be used on the same property")
+	}
+
+	var name = "sync-clock"
+	var flag = model.PropertyFlagSyncClock
+	if a["sync-precedence"] != nil {
+		name = "sync-precedence"
+		flag = model.PropertyFlagSyncPrecedence
+	}
+
+	if len(a[name].Value) != 0 {
+		return fmt.Errorf("%s annotation value must be empty", name)
+	}
+	if field.ModelProperty.Type != model.PropertyTypeLong || field.ModelProperty.IsIdProperty() {
+		return fmt.Errorf("invalid underlying type '%v' for %s field; expecting a long (64-bit integer) that is not the ID",
+			model.PropertyTypeNames[field.ModelProperty.Type], name)
+	}
+	if field.ModelProperty.Entity == nil || !field.ModelProperty.Entity.HasFlag(model.EntityFlagSyncEnabled) {
+		return fmt.Errorf("%s annotation can only be used on a property of a sync-enabled entity", name)
+	}
+
+	field.ModelProperty.AddFlag(flag)
 	return nil
 }

@@ -196,6 +196,35 @@ func (entity *Entity) AddFlag(flag EntityFlags) {
 	entity.Flags = entity.Flags | flag
 }
 
+// HasFlag checks if the entity has the given flag
+func (entity *Entity) HasFlag(flag EntityFlags) bool {
+	return entity.Flags&flag != 0
+}
+
+// ValidateSyncClockPrecedence checks that there is at most one sync clock and one sync precedence property,
+// neither of them being the ID property (call it after the ID property is known).
+func (entity *Entity) ValidateSyncClockPrecedence() error {
+	for _, check := range []struct {
+		flag PropertyFlags
+		name string
+	}{{PropertyFlagSyncClock, "sync-clock"}, {PropertyFlagSyncPrecedence, "sync-precedence"}} {
+		var names []string
+		for _, property := range entity.Properties {
+			if property.Flags&check.flag != 0 {
+				if property.IsIdProperty() {
+					return fmt.Errorf("the ID property %s can not be used as %s", property.Name, check.name)
+				}
+				names = append(names, property.Name)
+			}
+		}
+		if len(names) > 1 {
+			return fmt.Errorf("only one property can be a %s, but found multiple: %s",
+				check.name, strings.Join(names, ", "))
+		}
+	}
+	return nil
+}
+
 // IdProperty updates finds a property that's defined as an ID and if none is, tries to set one based on its name and type
 func (entity *Entity) IdProperty() (*Property, error) {
 	prop := entity.getIdProperty()
