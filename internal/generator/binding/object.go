@@ -131,6 +131,13 @@ func (object *Object) AddRelation(details map[string]*Annotation) (*model.Standa
 	}
 	relation.Name = details["name"].Value
 
+	// the database requires unique relation names per entity (case-sensitive), e.g. relations of embedded structs
+	for _, existing := range object.ModelEntity.Relations {
+		if existing.Name == relation.Name {
+			return nil, fmt.Errorf("duplicate relation name %s", relation.Name)
+		}
+	}
+
 	if details["to"] == nil || len(details["to"].Value) == 0 {
 		return nil, fmt.Errorf("to annotation value must not be empty on relation %s - specify target entity", relation.Name)
 	}
