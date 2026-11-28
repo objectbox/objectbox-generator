@@ -65,6 +65,22 @@ var supportedPropertyAnnotations = map[string]bool{
 	"external-type": true,
 	"sync-clock":      true,
 	"sync-precedence": true,
+	// HNSW index (vector search) parameters, used with `index:hnsw`
+	"hnsw-dimensions":                      true,
+	"hnsw-distance-type":                   true,
+	"hnsw-neighbors-per-node":              true,
+	"hnsw-indexing-search-count":           true,
+	"hnsw-flags":                           true,
+	"hnsw-reparation-backlink-probability": true,
+	"hnsw-vector-cache-hint-size-kb":       true,
+	"hnsw-quantization":                    true,
+	"hnsw-quantization-oversample":         true,
+	"hnsw-quantization-rescore-factor":     true,
+	"hnsw-build-level":                     true,
+	"hnsw-search-level":                    true,
+	"hnsw-brute-force-max-candidates":      true,
+	"hnsw-filtered-search-max-nodes":       true,
+	"hnsw-random-seed":                     true,
 }
 
 // astReader contains information about the processed set of Entities

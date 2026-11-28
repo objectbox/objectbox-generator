@@ -12,6 +12,10 @@ Go
 * Standalone (many-to-many) relations have their names in the model (requires ObjectBox Go with `Model.RelationName()`)
 * Unique on-conflict strategy "replace": `objectbox:"unique:replace"` replaces (deletes) an existing conflicting object
   on put; unknown strategies fail (also for C/C++ and JS, which accept `unique=replace` now, too)
+* HNSW index (vector search) for `[]float32`: `objectbox:"index:hnsw hnsw-dimensions:..."` and the other `hnsw-*`
+  annotations, including the 6.0 parameters `hnsw-quantization`, `hnsw-build-level`, `hnsw-search-level`,
+  `hnsw-quantization-oversample`, `hnsw-quantization-rescore-factor`, `hnsw-brute-force-max-candidates`,
+  `hnsw-filtered-search-max-nodes` and `hnsw-random-seed` (Go-only for now), and the `LateInit` flag (all languages)
 
 ## 5.1.0-beta (2026-01-08)
 

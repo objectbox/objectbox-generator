@@ -23,6 +23,7 @@ package binding
 import (
 	"errors"
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -300,6 +301,10 @@ func (field *Field) ProcessAnnotations(a map[string]*Annotation) error {
 		field.ModelProperty.HnswParams.VectorCacheHintSizeKb = &vectorCacheHintSizeKb
 
 	}
+	if err := field.processHnswParams6(a); err != nil {
+		return err
+	}
+
 	if a["hnsw-flags"] != nil {
 		if err := field.ModelProperty.CheckHnswParams(); err != nil {
 			return err
@@ -358,5 +363,102 @@ func (field *Field) processSyncClockPrecedence(a map[string]*Annotation) error {
 	}
 
 	field.ModelProperty.AddFlag(flag)
+	return nil
+}
+
+// processHnswParams6 handles the HNSW index annotations added with 6.0
+func (field *Field) processHnswParams6(a map[string]*Annotation) error {
+	var parseUint = func(name string, bits int, min, max uint64) (*uint64, error) {
+		if a[name] == nil {
+			return nil, nil
+		}
+		if err := field.ModelProperty.CheckHnswParams(); err != nil {
+			return nil, err
+		}
+		value, err := strconv.ParseUint(a[name].Value, 10, bits)
+		if err != nil {
+			return nil, fmt.Errorf("annotation '%s' value type mismatch: %s", name, err)
+		}
+		if value < min || value > max {
+			return nil, fmt.Errorf("annotation '%s' value %d out of range [%d, %d]", name, value, min, max)
+		}
+		return &value, nil
+	}
+	var parseFactor = func(name string) (*float32, error) {
+		if a[name] == nil {
+			return nil, nil
+		}
+		if err := field.ModelProperty.CheckHnswParams(); err != nil {
+			return nil, err
+		}
+		value, err := strconv.ParseFloat(a[name].Value, 32)
+		if err != nil {
+			return nil, fmt.Errorf("annotation '%s' value type mismatch: %s", name, err)
+		}
+		if value != 0 && value < 1 { // 0 selects the default
+			return nil, fmt.Errorf("annotation '%s' value must be 0 (default) or at least 1, got %v", name, value)
+		}
+		var result = float32(value)
+		return &result, nil
+	}
+
+	if a["hnsw-quantization"] != nil {
+		if err := field.ModelProperty.CheckHnswParams(); err != nil {
+			return err
+		}
+		var value = a["hnsw-quantization"].Value
+		var valid = false
+		for _, name := range model.HnswQuantizationValues {
+			valid = valid || name == value
+		}
+		if !valid {
+			return fmt.Errorf("annotation 'hnsw-quantization' value '%s' unknown, must be one of: %s", value,
+				strings.Join(model.HnswQuantizationValues, ", "))
+		}
+		field.ModelProperty.HnswParams.Quantization = value
+	}
+
+	var err error
+	var params = field.ModelProperty.HnswParams
+	var value *uint64
+	if value, err = parseUint("hnsw-build-level", 8, 1, 10); err != nil {
+		return err
+	} else if value != nil {
+		var level = uint8(*value)
+		params.BuildLevel = &level
+	}
+	if value, err = parseUint("hnsw-search-level", 8, 1, 10); err != nil {
+		return err
+	} else if value != nil {
+		var level = uint8(*value)
+		params.SearchLevel = &level
+	}
+	if value, err = parseUint("hnsw-brute-force-max-candidates", 32, 0, math.MaxUint32); err != nil {
+		return err
+	} else if value != nil {
+		var count = uint32(*value)
+		params.BruteForceMaxCandidates = &count
+	}
+	if value, err = parseUint("hnsw-filtered-search-max-nodes", 32, 0, math.MaxUint32); err != nil {
+		return err
+	} else if value != nil {
+		var count = uint32(*value)
+		params.FilteredSearchMaxNodes = &count
+	}
+	if value, err = parseUint("hnsw-random-seed", 64, 0, math.MaxUint64); err != nil {
+		return err
+	} else if value != nil {
+		params.RandomSeed = value
+	}
+	if params != nil {
+		if params.QuantizationOversample, err = parseFactor("hnsw-quantization-oversample"); err != nil {
+			return err
+		}
+		if params.QuantizationRescoreFactor, err = parseFactor("hnsw-quantization-rescore-factor"); err != nil {
+			return err
+		}
+	} else if a["hnsw-quantization-oversample"] != nil || a["hnsw-quantization-rescore-factor"] != nil {
+		return field.ModelProperty.CheckHnswParams()
+	}
 	return nil
 }

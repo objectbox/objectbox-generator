@@ -217,7 +217,8 @@ const (
 	HnswFlagDebugLogs                 HnswFlags = 1
 	HnswFlagDebugLogsDetailed         HnswFlags = 2
 	HnswFlagVectorCacheSimdPaddingOff HnswFlags = 4
-	HnswFlagReparationLimitCandidates HnswFlags = 8
+	HnswFlagReparationLimitCandidates HnswFlags = 8 // removed in 6.0 (ignored by the database)
+	HnswFlagLateInit                  HnswFlags = 16
 )
 
 // HnswFlagNames assigns a name to each PropertyFlag
@@ -227,6 +228,7 @@ var HnswFlagNames = map[HnswFlags]string{
 	HnswFlagDebugLogsDetailed:         "DebugLogsDetailed",
 	HnswFlagVectorCacheSimdPaddingOff: "VectorCacheSimdPaddingOff",
 	HnswFlagReparationLimitCandidates: "ReparationLimitCandidates",
+	HnswFlagLateInit:                  "LateInit",
 }
 
 var HnswFlagValues = map[string]HnswFlags{
@@ -235,4 +237,5 @@ var HnswFlagValues = map[string]HnswFlags{
 	"DebugLogsDetailed":         HnswFlagDebugLogsDetailed,
 	"VectorCacheSimdPaddingOff": HnswFlagVectorCacheSimdPaddingOff,
 	"ReparationLimitCandidates": HnswFlagReparationLimitCandidates,
+	"LateInit":                  HnswFlagLateInit,
 }

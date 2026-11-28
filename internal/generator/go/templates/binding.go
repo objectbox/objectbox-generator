@@ -135,6 +135,39 @@ func ({{$entityNameCamel}}_EntityInfo) AddToModel(model *objectbox.Model) {
 	{{if $property.RelationTarget}}model.PropertyRelation("{{$property.RelationTarget}}", {{$property.IndexId.GetId}}, {{$property.IndexId.GetUid}})
 	{{else if $property.IndexId}}model.PropertyIndex({{$property.IndexId.GetId}}, {{$property.IndexId.GetUid}})
     {{end -}}
+	{{with $property.HnswParams -}}
+	{{with .Dimensions}}model.PropertyIndexHnswDimensions({{.}})
+	{{end -}}
+	{{with .DistanceType}}model.PropertyIndexHnswDistanceType(objectbox.VectorDistanceType{{.}})
+	{{end -}}
+	{{/* the build level sets the neighbors per node and the indexing search count, so these must come after it */ -}}
+	{{with .BuildLevel}}model.PropertyIndexHnswBuildLevel({{.}})
+	{{end -}}
+	{{with .NeighborsPerNode}}model.PropertyIndexHnswNeighborsPerNode({{.}})
+	{{end -}}
+	{{with .IndexingSearchCount}}model.PropertyIndexHnswIndexingSearchCount({{.}})
+	{{end -}}
+	{{with .Flags}}model.PropertyIndexHnswFlags({{.}})
+	{{end -}}
+	{{with .ReparationBacklinkProbability}}model.PropertyIndexHnswReparationBacklinkProbability({{.}})
+	{{end -}}
+	{{with .VectorCacheHintSizeKb}}model.PropertyIndexHnswVectorCacheHintSizeKb({{.}})
+	{{end -}}
+	{{with .Quantization}}model.PropertyIndexHnswQuantization(objectbox.VectorQuantization{{.}})
+	{{end -}}
+	{{with .QuantizationOversample}}model.PropertyIndexHnswQuantizationOversample({{.}})
+	{{end -}}
+	{{with .QuantizationRescoreFactor}}model.PropertyIndexHnswQuantizationRescoreFactor({{.}})
+	{{end -}}
+	{{with .SearchLevel}}model.PropertyIndexHnswSearchLevel({{.}})
+	{{end -}}
+	{{with .BruteForceMaxCandidates}}model.PropertyIndexHnswBruteForceMaxCandidates({{.}})
+	{{end -}}
+	{{with .FilteredSearchMaxNodes}}model.PropertyIndexHnswFilteredSearchMaxNodes({{.}})
+	{{end -}}
+	{{with .RandomSeed}}model.PropertyIndexHnswRandomSeed({{.}})
+	{{end -}}
+	{{end -}}
     {{end -}}
     model.EntityLastPropertyId({{$entity.LastPropertyId.GetId}}, {{$entity.LastPropertyId.GetUid}})
 	{{range $relation := $entity.Relations -}}

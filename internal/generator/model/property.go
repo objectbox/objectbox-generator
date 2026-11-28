@@ -43,7 +43,21 @@ type HnswParams struct {
 	ReparationBacklinkProbability *float32   `json:"reparation-backlink-probability,omitempty"`
 	VectorCacheHintSizeKb         *uint64    `json:"vector-cache-hint-size-kb,omitempty"`
 	Flags                         *HnswFlags `json:"flags,omitempty"`
+
+	// Since 6.0 (currently only emitted by the Go generator)
+	Quantization              string   `json:"quantization,omitempty"`
+	QuantizationOversample    *float32 `json:"quantization-oversample,omitempty"`
+	QuantizationRescoreFactor *float32 `json:"quantization-rescore-factor,omitempty"`
+	BuildLevel                *uint8   `json:"build-level,omitempty"`
+	SearchLevel               *uint8   `json:"search-level,omitempty"`
+	BruteForceMaxCandidates   *uint32  `json:"brute-force-max-candidates,omitempty"`
+	FilteredSearchMaxNodes    *uint32  `json:"filtered-search-max-nodes,omitempty"`
+	RandomSeed                *uint64  `json:"random-seed,omitempty"`
 }
+
+// HnswQuantizationValues lists the valid values of HnswParams.Quantization (names of the OBXHnswQuantType values)
+var HnswQuantizationValues = []string{"None", "TurboQuant1", "TurboQuant1_5", "TurboQuant2", "TurboQuant3",
+	"TurboQuant4", "ScalarQuant8"}
 
 // Property in a model
 type Property struct {
