@@ -64,6 +64,7 @@ func (syncedEntity_EntityInfo) AddToModel(model *objectbox.Model) {
 	model.PropertyRelation("SyncedRelTarget", 1, 3390393562759376202)
 	model.EntityLastPropertyId(2, 501233450539197794)
 	model.Relation(1, 2669985732393126063, SyncedRelTargetBinding.Id, SyncedRelTargetBinding.Uid)
+	model.RelationName("StandaloneRel")
 }
 
 // GetId is called by ObjectBox during Put operations to check for existing ID on an object

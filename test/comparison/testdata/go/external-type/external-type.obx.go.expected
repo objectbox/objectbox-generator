@@ -72,6 +72,7 @@ func (entity_EntityInfo) AddToModel(model *objectbox.Model) {
 	model.PropertyExternalType(102)
 	model.EntityLastPropertyId(3, 3390393562759376202)
 	model.Relation(1, 2669985732393126063, ChildEntityBinding.Id, ChildEntityBinding.Uid)
+	model.RelationName("ChildEntities")
 	model.RelationExternalName("MyExtRelName")
 	model.RelationExternalType(123)
 }

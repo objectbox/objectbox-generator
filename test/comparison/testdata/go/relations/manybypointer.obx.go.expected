@@ -52,6 +52,7 @@ func (taskRelManyPtr_EntityInfo) AddToModel(model *objectbox.Model) {
 	model.PropertyFlags(1)
 	model.EntityLastPropertyId(1, 1929546706668609706)
 	model.Relation(2, 6392442863481646880, GroupBinding.Id, GroupBinding.Uid)
+	model.RelationName("Groups")
 }
 
 // GetId is called by ObjectBox during Put operations to check for existing ID on an object

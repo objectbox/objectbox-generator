@@ -9,6 +9,7 @@ Go
   for a 64-bit integer property of a sync-enabled entity (requires ObjectBox Go with library 5.3.1+)
 * Fail for standalone (many-to-many) relations with the same name in an entity (e.g. from embedded structs);
   previously, they silently shared one relation
+* Standalone (many-to-many) relations have their names in the model (requires ObjectBox Go with `Model.RelationName()`)
 
 ## 5.1.0-beta (2026-01-08)
 

@@ -139,6 +139,7 @@ func ({{$entityNameCamel}}_EntityInfo) AddToModel(model *objectbox.Model) {
     model.EntityLastPropertyId({{$entity.LastPropertyId.GetId}}, {{$entity.LastPropertyId.GetUid}})
 	{{range $relation := $entity.Relations -}}
     model.Relation({{$relation.Id.GetId}}, {{$relation.Id.GetUid}}, {{$relation.Target.Name}}Binding.Id, {{$relation.Target.Name}}Binding.Uid)
+	model.RelationName("{{$relation.Name}}")
 	{{with $relation.ExternalName -}}
 		model.RelationExternalName("{{$relation.ExternalName}}")
 	{{end -}}
